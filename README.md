@@ -35,7 +35,7 @@ tcmnetpharma 提供中药复方/单药的网络药理学分析可视化功能（
 
 ```r
 # 1) 拉取外部化运行时数据（19 个 parquet，~183 MB；首次或数据缺失时执行）
-Rscript tools/fetch-data.R   # 默认从 Zenodo（DOI 10.5281/zenodo.23681367）拉取，可传参覆盖
+Rscript tools/fetch-data.R   # 默认从 Zenodo（DOI 10.5281/zenodo.23681366）拉取，可传参覆盖
 # 2) 本地构建
 R CMD build .
 R CMD INSTALL tcmnetpharma_*.tar.gz
@@ -101,14 +101,14 @@ tcm_net(network.data, view = "cluster", style = "journal")
 论文写作中，请按开源惯例引用本项目、**软件 DOI**、**数据集 DOI** 及各数据源原始论文。
 
 - **软件**：Zheng, JianXiao. (2026). *tcmnetpharma: multi-source Traditional Chinese Medicine network pharmacology analysis toolkit* (v0.2.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.23688902
-- **数据集**：Zheng, JianXiao. (2026). *tcmnetpharma runtime dataset: multi-source Traditional Chinese Medicine network pharmacology data (TCMNP v1.3.0)* [Data set]. Zenodo. https://doi.org/10.5281/zenodo.23681367
+- **数据集**：Zheng, JianXiao. (2026). *tcmnetpharma runtime dataset: multi-source Traditional Chinese Medicine network pharmacology data (TCMNP v1.3.0)* [Data set]. Zenodo. https://doi.org/10.5281/zenodo.23681366
 
-> 软件 DOI 采用**概念 DOI**（`10.5281/zenodo.23688902`），始终解析到最新版本；若论文需要精确指向本次版本，引用 v0.2.1 版本 DOI `10.5281/zenodo.23752260`。
+> 软件 DOI 采用**概念 DOI**（`10.5281/zenodo.23688902`），始终解析到最新版本；若论文需要精确指向本次版本，引用 v0.2.1 版本 DOI `10.5281/zenodo.23975011`。
 
 ## 版本
 
 - 0.2.1 (2026-10-29)：补丁版。**修复 `ppi_plot` 渲染层问题**；补全 `inst/CITATION` 与数据集许可元数据（CC BY-NC-SA 4.0）；**代码归档日 2026-10-29**（签名 tag `v0.2.1`，软件 DOI `10.5281/zenodo.23688902`）
-- 0.2.0 (2026-08-22)：多源数据库整合版（数据更新至 2026）。**代码归档日 2026-10-27**（签名 tag `v0.2.0`，软件 DOI `10.5281/zenodo.23688903`）——两者不是同一天，前者是功能冻结日，后者是 DOI 归档日，不是笔误
+- 0.2.0 (2026-08-22)：多源数据库整合版（数据更新至 2026）。**代码归档日 2026-10-27**（签名 tag `v0.2.0`，软件 DOI `10.5281/zenodo.23688902`）——两者不是同一天，前者是功能冻结日，后者是 DOI 归档日，不是笔误
 - 0.1.0 (2023)：初版（TCMSP 单一数据源）
 
 ## 运行时数据（外部化）
@@ -122,9 +122,9 @@ tcm_net(network.data, view = "cluster", style = "journal")
 
 | 项 | 值 |
 |---|---|
-| **DOI（本版本 v1.3.0）** | [`10.5281/zenodo.23681367`](https://doi.org/10.5281/zenodo.23681367) |
-| **发布页** | https://zenodo.org/records/23681367 |
-| **下载基础 URL** | `https://zenodo.org/records/23681367/files` |
+| **DOI（本版本 v1.3.0）** | [`10.5281/zenodo.23681366`](https://doi.org/10.5281/zenodo.23681366) |
+| **发布页** | https://zenodo.org/records/23681366 |
+| **下载基础 URL** | `https://zenodo.org/records/23681366/files` |
 | 许可证 | CC BY-NC-SA 4.0 |
 
 ```bash

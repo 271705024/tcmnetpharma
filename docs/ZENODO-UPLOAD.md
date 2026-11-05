@@ -12,7 +12,7 @@
 | 数据集名 | `tcmnetpharma` 运行时数据集（中医药网络药理学多源整合） |
 | 数据版本 | `TCMNP_1.3.0_2026-10-21`（命名空间前缀 `TCMNP_` 为包内数据版本体系，刻意保留，不删） |
 | 关联代码 | https://github.com/271705024/tcmnetpharma （Gitee 镜像：https://gitee.com/ZJX261/tcmnetpharma） |
-| **发布状态** | ✅ **已发布 2026-10-27**，DOI `10.5281/zenodo.23681367`，记录页 https://zenodo.org/records/23681367 |
+| **发布状态** | ✅ **已发布 2026-10-27**，DOI `10.5281/zenodo.23681366`，记录页 https://zenodo.org/records/23681366 |
 | 文件数 | 19 个 `.parquet` |
 | 总体积 | 182.3 MB（单文件最大 `standard_herb_mol_target.parquet` = 101.62 MB） |
 | Zenodo 限制 | 单文件 ≤ 50 GB、总计 ≤ 100 GB → 182 MB 远在限制内 |
@@ -221,7 +221,7 @@ boss 2026-10-27 拍板：**改为「最大兼容（非商用）」= `CC BY-NC-SA
 - **为什么保留 SA**：上游 TCMSP 为 **ODbL**、ChEMBL 37 为 **CC BY-SA 3.0**，二者都带**互惠（share-alike）**义务；保留 SA 才不遮蔽上游 copyleft。
 - **ODbL 的处理**：ODbL 与 CC 系许可**不能互相覆盖**，因此不宣称「整包等价于 ODbL」，而是在描述里写明「TCMSP 派生部分另受 ODbL 约束、ODbL 条款优先适用」。这是能同时守住两边的最低成本做法。
 - **取舍**：这意味着数据集**不可用于商业用途**。若日后需要商业授权，须逐源重新取得许可（尤其 SymMap、ETCM2）。
-- **变更方式**：2026-10-27 已通过 metadata 编辑改到已发布记录 `10.5281/zenodo.23681367`，**DOI 未变、文件未动、未产生新版本**。
+- **变更方式**：2026-10-27 已通过 metadata 编辑改到已发布记录 `10.5281/zenodo.23681366`，**DOI 未变、文件未动、未产生新版本**。
 
 ### B. 作者与 ORCID（占位待填 ⏳）
 - 第一作者 `Zheng, JianXiao`（已填占位）；**ORCID 留占位** `<ORCID>` 待你补入元数据与 §2。
@@ -230,10 +230,10 @@ boss 2026-10-27 拍板：**改为「最大兼容（非商用）」= `CC BY-NC-SA
 
 ### D. ⛔ 不要开 GitHub–Zenodo 自动集成
 
-仓库根有 `.zenodo.json`，那是给「GitHub Release 自动归档」用的。**本项目已手动发布软件记录 `10.5281/zenodo.23688903`**，若再在 GitHub 侧开启 Zenodo 集成，GitHub 每发一个 Release 就会**新建一条独立软件记录**，与现有记录争 DOI、争引用，且概念 DOI 会分裂成两个。
+仓库根有 `.zenodo.json`，那是给「GitHub Release 自动归档」用的。**本项目已手动发布软件记录 `10.5281/zenodo.23688902`**，若再在 GitHub 侧开启 Zenodo 集成，GitHub 每发一个 Release 就会**新建一条独立软件记录**，与现有记录争 DOI、争引用，且概念 DOI 会分裂成两个。
 
 - 现状：Gitee 为主、GitHub 为镜像；Release 不常建，走手动脚本更可控。
-- 若日后确实要改用集成：先把现有记录 `23688903` 的内容迁过去并**在同一条概念 DOI 下**用 New version，再删手动记录，最后才开集成。
+- 若日后确实要改用集成：先把现有记录 `23688902` 的内容迁过去并**在同一条概念 DOI 下**用 New version，再删手动记录，最后才开集成。
 - `.zenodo.json` 保留的价值：给 `tools/zenodo-upload-software.sh` 当**元数据单一来源**，不要删。
 
 ### C. DOI 版本化
@@ -244,7 +244,7 @@ boss 2026-10-27 拍板：**改为「最大兼容（非商用）」= `CC BY-NC-SA
 ## 8. 上传后回填（✅ 已完成 2026-10-27）
 
 实际回填值：
-- `README.md` → 「运行时数据（外部化）」+「引用」：DOI `10.5281/zenodo.23681367`、发布页、基础 URL `https://zenodo.org/records/23681367/files`
+- `README.md` → 「运行时数据（外部化）」+「引用」：DOI `10.5281/zenodo.23681366`、发布页、基础 URL `https://zenodo.org/records/23681366/files`
 - `tools/fetch-data.R` → `default_data_url` 默认即上述 Zenodo 地址（不传参直接可用）
 
 1. **README.md「运行时数据（外部化）」一节**：把 `<owner>/<repo>` 占位替换为 Zenodo 基础 URL，例如：

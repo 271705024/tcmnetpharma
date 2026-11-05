@@ -10,7 +10,9 @@
 #   Rscript tools/fetch-data.R <BASE_URL>         # 覆盖数据源
 #   或 export TCMNETPHARMA_DATA_URL=<BASE_URL> 再 Rscript tools/fetch-data.R
 # 默认 <BASE_URL> = https://zenodo.org/records/23681367/files
-#        （DOI 10.5281/zenodo.23681367，数据版本 TCMNP_1.3.0，许可 CC BY-NC-SA 4.0）
+#        （数据集概念 DOI 10.5281/zenodo.23681366，始终解析最新版；但下载端点必须用
+#         版本记录 23681367 以锁定 v1.3.0 的 19 个 parquet——概念记录 /files 实测 404，
+#         不可直接改成概念记录号，否则本机 fetch / CI / exe 打包全部断流）
 # 其他源：任何提供同名 19 个 parquet 的 HTTP 目录 / 对象存储镜像（传参或设 env 覆盖）
 #
 # 注意：优先使用 curl（支持 -C - 断点续传，适配不稳定网络）；
@@ -19,7 +21,8 @@
 
 args <- commandArgs(trailingOnly = TRUE)
 
-# 默认数据源：Zenodo（DOI 10.5281/zenodo.23681367，数据版本 TCMNP_1.3.0）
+# 默认数据源：Zenodo（概念 DOI 10.5281/zenodo.23681366，始终解析最新版；
+#            default_data_url 用版本记录 23681367 锁定 v1.3.0 数据，勿改概念记录号）
 default_data_url <- "https://zenodo.org/records/23681367/files"
 
 data_url <- Sys.getenv("TCMNETPHARMA_DATA_URL", unset = "")

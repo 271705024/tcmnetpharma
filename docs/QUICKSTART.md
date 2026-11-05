@@ -92,5 +92,5 @@ Windows 便携版（`tcmnetpharma.exe`）封装了同样的四步流程，双击
 ## 4. 数据与引用
 
 - 逐表行数、列语义、QC 分层、已知数据特征 → [`../inst/extdata/DATA-README.md`](../inst/extdata/DATA-README.md)
-- 数据版本 `TCMNP_1.3.0_2026-10-21`，数据集 DOI **`10.5281/zenodo.23681367`**
+- 数据版本 `TCMNP_1.3.0_2026-10-21`，数据集 DOI **`10.5281/zenodo.23681366`**
 - 论文引用格式见仓库根目录 `CITATION.cff`；**上游各源须同时引用**（清单见 DATA-README §来源与许可）
