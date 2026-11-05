@@ -49,7 +49,7 @@ fi
 
 # ---------- 1. 元数据（对应 docs/ZENODO-UPLOAD.md §2/§4）----------
 # 许可证：cc-by-nc-sa-4.0（非商用 + 相同方式共享；2026-10-27 拍板）
-# ORCID：留空，发布前在 Zenodo UI 补（或在此 creators 里加 "orcid":"0000-..."）
+# ORCID：Zheng 已补 0009-0003-5096-1803；导师 Yu, Hui Juan 暂无 ORCID（字段留空）
 META=$(cat <<'JSON'
 {
   "metadata": {
@@ -58,6 +58,11 @@ META=$(cat <<'JSON'
     "creators": [
       {
         "name": "Zheng, JianXiao",
+        "affiliation": "Haihe Laboratory of Modern Chinese Medicine, Tianjin University of Traditional Chinese Medicine",
+        "orcid": "0009-0003-5096-1803"
+      },
+      {
+        "name": "Yu, Hui Juan",
         "affiliation": "Haihe Laboratory of Modern Chinese Medicine, Tianjin University of Traditional Chinese Medicine"
       }
     ],
