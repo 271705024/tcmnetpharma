@@ -28,14 +28,29 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # P1 (2026-11-11): oldrel-1 added as a NON-BLOCKING observation lane.
+    # The 'release' lane keeps exactly the gate that went green at run #8
+    # (commit 700e241). oldrel-1 may fail on older Bioconductor / Remotes
+    # dependencies; such a failure stays visible in the Actions UI but must
+    # not turn the release gate red while we assess it.
+    # To promote oldrel-1 to a blocking gate, remove continue-on-error below.
+    # NOTE: after pushing, check names become "check (release)" and
+    # "check (oldrel-1)" -- update branch protection if any is configured.
+    strategy:
+      fail-fast: false
+      matrix:
+        r: ['release', 'oldrel-1']
+    continue-on-error: ${{ matrix.r == 'oldrel-1' }}
+    name: R CMD check + testthat (R ${{ matrix.r }})
     steps:
       - uses: actions/checkout@v4
 
       - name: Setup R
         uses: r-lib/actions/setup-r@v2
         with:
-          # 论文复现可锁定为 '4.6.1'；'release' 保 CI 镜像可用性。
-          r-version: 'release'
+          # matrix: release = the blocking gate; oldrel-1 = observation lane.
+          # 论文复现需要固定版本时，把 release 换成 '4.6.1' 即可。
+          r-version: ${{ matrix.r }}
 
       - name: Install system libraries
         run: |
@@ -79,10 +94,12 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: check-results
+          name: check-results-${{ matrix.r }}
           path: check
 
       - name: Coverage (non-blocking)
-        if: always()
+        # Only the release lane needs a coverage number; running covr twice
+        # doubles the work without adding signal.
+        if: always() && matrix.r == 'release'
         run: |
           Rscript -e 'covr::package_coverage(quiet=FALSE)' || echo "coverage skipped"

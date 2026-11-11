@@ -15,7 +15,10 @@
 #
 # 若 Gitee 侧暂无可用的 R runner，真正能跑的门禁是 GitHub Actions
 #   (.github/workflows/ci.yml)，经 Gitee→GitHub 镜像自动同步执行。
-# 两份文件逻辑一致，保证「无论哪侧先就绪，门禁都可运行」。
+# 两份文件的门禁逻辑一致（R CMD check + testthat），保证「无论哪侧先就绪，
+#   门禁都可运行」。差异（2026-11-11）：GitHub 侧另加 R 多版本 matrix
+#   （release + oldrel-1，oldrel-1 为非阻断观察道），本 Gitee 侧仍单跑
+#   release —— Gitee Go 不提供多版本 R 镜像，多版本覆盖不是本侧必需项。
 # =============================================================================
 name: r-check
 on:
