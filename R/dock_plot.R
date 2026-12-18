@@ -1,7 +1,7 @@
 #' Molecular docking scoring heatmap
 #'
 #' @param data Molecular docking results, data frame
-#' @param shape "square" or "circle" 
+#' @param shape "square" or "circle"
 #' @param color color: see "RColorBrewer::display.brewer.all()", brewer.pal(9,"Set1")
 #' @param text.size text size
 #' @param legend.mid legend median
