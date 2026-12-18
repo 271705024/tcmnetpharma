@@ -29,7 +29,7 @@
 ## 二、前置准备（boss 手动）
 
 1. 准备一台干净 Windows（无系统 R、无 `tcmnetpharma` 安装残留、无 `R_LIBS*` / `TCMNETPHARMA_*` 环境变量）。
-2. 从 GitHub Release `v0.2.1` 下载 9 个分片、`merge-parts.bat`、`SHA256SUMS.txt` 到同一目录（例：`D:\release`）。
+2. 从 GitHub Release `v0.2.1` 下载 7 个分片、`merge-parts.bat`、`SHA256SUMS.txt` 到同一目录（例：`D:\release`）。
 3. 按 Release 页说明合并分片，得到 `tcmnetpharma-0.2.1-windows-final.zip`，**完整解压**（不要在压缩包里双击）。
 4. 把 `tools/verify-exe-clean-env.ps1` 拷到该机器任意位置（脚本自包含，不依赖仓库其它文件、不联网、不需管理员权限）。
 
@@ -104,7 +104,7 @@ powershell -ExecutionPolicy Bypass -File .\verify-exe-clean-env.ps1 `
 
 **验收脚本已补 2 条 WARN 判据**：`CITATION.txt` 缺 `Yu, Hui Juan`、根目录任一 `*.txt` 含旧版本串 `0.2.0`（覆盖两份中文名声明；判据全 ASCII，避开 PS 5.1 读 UTF-8 无 BOM 脚本的中文乱码坑）。**新构建包应 S3b 零 WARN**。
 
-> ⚠️ **已发布 Release 资产未替换**：`tcmnetpharma-0.2.1-windows-final.zip` 与 9 个分片内仍是修复前文本，脚本对它会照实报 WARN。
+> ⚠️ **已发布 Release 资产未替换**：`tcmnetpharma-0.2.1-windows-final.zip` 与 7 个分片内仍是修复前文本，脚本对它会照实报 WARN。
 > 替换会改变 zip 及全部分片的 SHA-256，须重建 → 重切分片 → 重算 `SHA256SUMS.txt` → 重传（对外动作、需凭证，按项目规矩回退 boss 手动）。
 > 在重发之前，P0-2 报告里的 S3b WARN 请标注「已知：源已修、制品待重发」，**不阻断功能验收**。
 
