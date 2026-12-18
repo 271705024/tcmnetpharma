@@ -1,0 +1,118 @@
+name: 问题报告（Bug）
+description: 报告一个可复现的问题。一个问题一份，请先脱敏。
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        谢谢帮忙测试！请按字段填写。**先脱敏**：路径里的用户名、截图里的无关窗口、真实课题数据一律删掉。
+        已发布 v0.2.1 包内声明文本是旧口径，验收脚本报 S3b WARN 是**已知项**，不用当 bug 报。
+
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      description: 软件版本 / 数据版本
+      placeholder: "v0.2.1 / TCMNP_1.3.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: 环境
+      description: Windows 版本、内存、磁盘剩余、是否装过系统 R 或旧 TCMNP、杀毒软件
+      placeholder: |
+        Win11 23H2 / 16GB / 剩余 60GB / 未装 R / Windows Defender
+    validations:
+      required: true
+
+  - type: dropdown
+    id: step
+    attributes:
+      label: 卡在任务卡第几步
+      description: 随包《任务卡》的步骤号；多步都有问题请分开提
+      options:
+        - "1 - 解压与首次启动"
+        - "2 - 数据查询与 CSV 导出"
+        - "3 - 交集靶点"
+        - "4 - 功能富集与 PNG 导出"
+        - "5 - 网络拓扑与 PNG 导出"
+        - "6 - 验收脚本 verify-exe-clean-env.ps1"
+        - "非任务卡步骤 / 其他"
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      description: 编号、可复制、最小步骤。 stranger 应能在 10 分钟内复现。
+      placeholder: |
+        1. 解压到 D:\tcmtest，双击 tcmnetpharma.exe
+        2. 任务卡第 2、3 步均正常
+        3. 进入功能富集页，点「GO 富集」，约 40 秒后点「导出 PNG」
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际行为
+      description: 贴报错原文，不要只写“报错了”
+      render: shell
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: 严重度
+      options:
+        - "阻断 - 无法继续"
+        - "主要 - 功能错误但有绕法"
+        - "次要 - 小瑕疵"
+        - "外观或文档"
+    validations:
+      required: true
+
+  - type: input
+    id: frequency
+    attributes:
+      label: 频率
+      placeholder: "必现 / 3 次中 2 次 / 仅一次"
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 证据（已脱敏）
+      description: acceptance-report-*.md 路径、截图、报错原文；公开发布前请删掉隐私信息
+      placeholder: |
+        acceptance-report-20261218-120000.md（S1/S2/S4 pass，S3b WARN 已知）
+        截图见附件（已裁掉桌面其他窗口）
+
+  - type: textarea
+    id: ruled_out
+    attributes:
+      label: 已排除
+      description: 是否重试 / 换目录 / 换输入 / 加杀毒白名单后仍出现？
+      placeholder: "重试 3 次、换到 C:\ 目录仍出现；未加白名单"
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 已脱敏（无路径用户名 / 无关窗口 / 真实课题数据）
+          required: true
+        - label: 已先搜索过现有 issue，不是重复提交
+          required: true

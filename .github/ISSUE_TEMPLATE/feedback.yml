@@ -1,0 +1,54 @@
+name: 体验与建议
+description: 非 bug 的反馈——哪里好用、哪里别扭、希望改什么、实际用来做什么。
+title: "[Feedback]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这里收**体验、用途和建议**，不是 bug。技术问题请选「问题报告（Bug）」模板。
+        请勿公开真实课题数据、个人信息或他人署名内容。
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 反馈类型
+      options:
+        - "首次使用体验"
+        - "实际研究用途"
+        - "功能建议"
+        - "文档/说明建议"
+        - "用得好的地方"
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: 背景：你想做什么、以前怎么做
+      description: 描述具体任务和使用情境，不要只写“建议加 XX 功能”
+      placeholder: |
+        我以前用 Cytoscape 手动画成分-靶点网络，现在想直接在软件里出图。
+    validations:
+      required: true
+
+  - type: textarea
+    id: observation
+    attributes:
+      label: 发生了什么
+      description: 卡住的地方、绕过去的办法、或好用的瞬间（行为优先于评价）
+    validations:
+      required: true
+
+  - type: textarea
+    id: expectation
+    attributes:
+      label: 期望 / 建议
+      description: 你希望怎样做；如果知道替代方案也请写
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 已脱敏，未包含真实课题数据或个人信息
+          required: true
