@@ -49,8 +49,8 @@ Imports:
     VennDetail,
     clusterProfiler,
     DOSE
-Remotes: 
-    github::davidsjoberg/ggsankey
+Remotes:
+    github::davidsjoberg/ggsankey@b675d0d5144b1b5758d3b2b41e86ceee66a1e071
 Depends: R (>= 4.1)
 LazyData: true
 LazyDataCompression: xz
