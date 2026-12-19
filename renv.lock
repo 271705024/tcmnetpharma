@@ -1,0 +1,1028 @@
+{
+  "Bioconductor": {
+    "Version": "3.23"
+  },
+  "Packages": {
+    "AnnotationDbi": {
+      "Package": "AnnotationDbi",
+      "Repository": "Bioconductor",
+      "Source": "Bioconductor",
+      "Version": "1.74.0"
+    },
+    "Biobase": {
+      "Package": "Biobase",
+      "Repository": "Bioconductor",
+      "Source": "Bioconductor",
+      "Version": "2.72.0"
+    },
+    "BiocGenerics": {
+      "Package": "BiocGenerics",
+      "Repository": "Bioconductor",
+      "Source": "Bioconductor",
+      "Version": "0.58.1"
+    },
+    "BiocParallel": {
+      "Package": "BiocParallel",
+      "Repository": "Bioconductor",
+      "Source": "Bioconductor",
+      "Version": "1.46.0"
+    },
+    "Biostrings": {
+      "Package": "Biostrings",
+      "Repository": "Bioconductor",
+      "Source": "Bioconductor",
+      "Version": "2.80.1"
+    },
+    "ComplexHeatmap": {
+      "Package": "ComplexHeatmap",
+      "Repository": "Bioconductor",
+      "Source": "Bioconductor",
+      "Version": "2.28.0"
+    },
+    "DBI": {
+      "Package": "DBI",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.3.0"
+    },
+    "DOSE": {
+      "Package": "DOSE",
+      "Repository": "Bioconductor",
+      "Source": "Bioconductor",
+      "Version": "4.5.0"
+    },
+    "DT": {
+      "Package": "DT",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.34.0"
+    },
+    "GO.db": {
+      "Package": "GO.db",
+      "Repository": "Bioconductor",
+      "Source": "Bioconductor",
+      "Version": "3.23.1"
+    },
+    "GOSemSim": {
+      "Package": "GOSemSim",
+      "Repository": "Bioconductor",
+      "Source": "Bioconductor",
+      "Version": "2.38.3"
+    },
+    "GetoptLong": {
+      "Package": "GetoptLong",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.1.1"
+    },
+    "GlobalOptions": {
+      "Package": "GlobalOptions",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.1.4"
+    },
+    "IRanges": {
+      "Package": "IRanges",
+      "Repository": "Bioconductor",
+      "Source": "Bioconductor",
+      "Version": "2.46.0"
+    },
+    "KEGGREST": {
+      "Package": "KEGGREST",
+      "Repository": "Bioconductor",
+      "Source": "Bioconductor",
+      "Version": "1.51.1"
+    },
+    "Matrix": {
+      "Package": "Matrix",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.7.5"
+    },
+    "R6": {
+      "Package": "R6",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "2.6.1"
+    },
+    "RColorBrewer": {
+      "Package": "RColorBrewer",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.1.3"
+    },
+    "RDesk": {
+      "Package": "RDesk",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.0.7"
+    },
+    "RSQLite": {
+      "Package": "RSQLite",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "3.53.3"
+    },
+    "Rcpp": {
+      "Package": "Rcpp",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.1.2"
+    },
+    "S4Vectors": {
+      "Package": "S4Vectors",
+      "Repository": "Bioconductor",
+      "Source": "Bioconductor",
+      "Version": "0.50.1"
+    },
+    "S7": {
+      "Package": "S7",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.2.2"
+    },
+    "Seqinfo": {
+      "Package": "Seqinfo",
+      "Repository": "Bioconductor",
+      "Source": "Bioconductor",
+      "Version": "1.2.0"
+    },
+    "UpSetR": {
+      "Package": "UpSetR",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.4.1"
+    },
+    "VennDetail": {
+      "Package": "VennDetail",
+      "Repository": "Bioconductor",
+      "Source": "Bioconductor",
+      "Version": "1.28.0"
+    },
+    "XVector": {
+      "Package": "XVector",
+      "Repository": "Bioconductor",
+      "Source": "Bioconductor",
+      "Version": "0.52.0"
+    },
+    "abind": {
+      "Package": "abind",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.4.8"
+    },
+    "aisdk": {
+      "Package": "aisdk",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.4.12"
+    },
+    "ape": {
+      "Package": "ape",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "5.8.1"
+    },
+    "aplot": {
+      "Package": "aplot",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.3.1"
+    },
+    "askpass": {
+      "Package": "askpass",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.2.1"
+    },
+    "base64enc": {
+      "Package": "base64enc",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.1.6"
+    },
+    "bit": {
+      "Package": "bit",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "4.6.0"
+    },
+    "bit64": {
+      "Package": "bit64",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "4.8.2"
+    },
+    "blob": {
+      "Package": "blob",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.3.0"
+    },
+    "bslib": {
+      "Package": "bslib",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.12.0"
+    },
+    "cachem": {
+      "Package": "cachem",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.1.0"
+    },
+    "callr": {
+      "Package": "callr",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "3.8.0"
+    },
+    "circlize": {
+      "Package": "circlize",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.4.18"
+    },
+    "cli": {
+      "Package": "cli",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "3.6.6"
+    },
+    "clue": {
+      "Package": "clue",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.3.68"
+    },
+    "clusterProfiler": {
+      "Package": "clusterProfiler",
+      "Repository": "Bioconductor",
+      "Source": "Bioconductor",
+      "Version": "4.20.0"
+    },
+    "colorspace": {
+      "Package": "colorspace",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "2.1.3"
+    },
+    "cols4all": {
+      "Package": "cols4all",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.10"
+    },
+    "commonmark": {
+      "Package": "commonmark",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "2.0.0"
+    },
+    "cowplot": {
+      "Package": "cowplot",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.2.0"
+    },
+    "crayon": {
+      "Package": "crayon",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.5.3"
+    },
+    "crosstalk": {
+      "Package": "crosstalk",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.2.2"
+    },
+    "curl": {
+      "Package": "curl",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "7.1.0"
+    },
+    "data.table": {
+      "Package": "data.table",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.18.4"
+    },
+    "digest": {
+      "Package": "digest",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.6.39"
+    },
+    "doParallel": {
+      "Package": "doParallel",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.0.17"
+    },
+    "dplyr": {
+      "Package": "dplyr",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.2.1"
+    },
+    "duckdb": {
+      "Package": "duckdb",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.5.5"
+    },
+    "enrichit": {
+      "Package": "enrichit",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.2.1"
+    },
+    "enrichplot": {
+      "Package": "enrichplot",
+      "Repository": "Bioconductor",
+      "Source": "Bioconductor",
+      "Version": "1.31.2"
+    },
+    "evaluate": {
+      "Package": "evaluate",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.0.5"
+    },
+    "farver": {
+      "Package": "farver",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "2.1.2"
+    },
+    "fastmap": {
+      "Package": "fastmap",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.2.0"
+    },
+    "fastmatch": {
+      "Package": "fastmatch",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.1.8"
+    },
+    "fgsea": {
+      "Package": "fgsea",
+      "Repository": "Bioconductor",
+      "Source": "Bioconductor",
+      "Version": "1.38.0"
+    },
+    "fontBitstreamVera": {
+      "Package": "fontBitstreamVera",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.1.1"
+    },
+    "fontLiberation": {
+      "Package": "fontLiberation",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.1.0"
+    },
+    "fontawesome": {
+      "Package": "fontawesome",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.5.3"
+    },
+    "fontquiver": {
+      "Package": "fontquiver",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.2.1"
+    },
+    "forcats": {
+      "Package": "forcats",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.0.1"
+    },
+    "foreach": {
+      "Package": "foreach",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.5.2"
+    },
+    "formatR": {
+      "Package": "formatR",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.14"
+    },
+    "fs": {
+      "Package": "fs",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "2.1.0"
+    },
+    "futile.logger": {
+      "Package": "futile.logger",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.4.9"
+    },
+    "futile.options": {
+      "Package": "futile.options",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.0.1"
+    },
+    "gdtools": {
+      "Package": "gdtools",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.5.1"
+    },
+    "generics": {
+      "Package": "generics",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.1.4"
+    },
+    "ggforce": {
+      "Package": "ggforce",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.5.0"
+    },
+    "ggfun": {
+      "Package": "ggfun",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.2.1"
+    },
+    "ggiraph": {
+      "Package": "ggiraph",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.9.6"
+    },
+    "ggnewscale": {
+      "Package": "ggnewscale",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.5.2"
+    },
+    "ggplot2": {
+      "Package": "ggplot2",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "4.0.3"
+    },
+    "ggplotify": {
+      "Package": "ggplotify",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.1.3"
+    },
+    "ggraph": {
+      "Package": "ggraph",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "2.2.2"
+    },
+    "ggrepel": {
+      "Package": "ggrepel",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.9.8"
+    },
+    "ggsankey": {
+      "Package": "ggsankey",
+      "RemoteHost": "api.github.com",
+      "RemoteRef": "b675d0d5144b1b5758d3b2b41e86ceee66a1e071",
+      "RemoteRepo": "ggsankey",
+      "RemoteType": "github",
+      "RemoteUsername": "davidsjoberg",
+      "Source": "GitHub",
+      "Version": "0.0.99999"
+    },
+    "ggtangle": {
+      "Package": "ggtangle",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.1.2"
+    },
+    "ggtree": {
+      "Package": "ggtree",
+      "Repository": "Bioconductor",
+      "Source": "Bioconductor",
+      "Version": "4.2.0"
+    },
+    "ggvenn": {
+      "Package": "ggvenn",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.1.19"
+    },
+    "glue": {
+      "Package": "glue",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.8.1"
+    },
+    "graphlayouts": {
+      "Package": "graphlayouts",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.2.5"
+    },
+    "gridExtra": {
+      "Package": "gridExtra",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "2.3.1"
+    },
+    "gridGraphics": {
+      "Package": "gridGraphics",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.5.1"
+    },
+    "gson": {
+      "Package": "gson",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.2.1"
+    },
+    "gtable": {
+      "Package": "gtable",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.3.6"
+    },
+    "highr": {
+      "Package": "highr",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.12"
+    },
+    "htmltools": {
+      "Package": "htmltools",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.5.9"
+    },
+    "htmlwidgets": {
+      "Package": "htmlwidgets",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.6.4"
+    },
+    "httpuv": {
+      "Package": "httpuv",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.6.17"
+    },
+    "httr": {
+      "Package": "httr",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.4.8"
+    },
+    "httr2": {
+      "Package": "httr2",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.3.0"
+    },
+    "igraph": {
+      "Package": "igraph",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "2.3.3"
+    },
+    "isoband": {
+      "Package": "isoband",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.3.0"
+    },
+    "iterators": {
+      "Package": "iterators",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.0.14"
+    },
+    "jquerylib": {
+      "Package": "jquerylib",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.1.4"
+    },
+    "jsonlite": {
+      "Package": "jsonlite",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "2.0.0"
+    },
+    "knitr": {
+      "Package": "knitr",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.51"
+    },
+    "labeling": {
+      "Package": "labeling",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.4.3"
+    },
+    "lambda.r": {
+      "Package": "lambda.r",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.2.4"
+    },
+    "later": {
+      "Package": "later",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.4.8"
+    },
+    "lazyeval": {
+      "Package": "lazyeval",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.2.3"
+    },
+    "lifecycle": {
+      "Package": "lifecycle",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.0.5"
+    },
+    "logger": {
+      "Package": "logger",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.4.2"
+    },
+    "magrittr": {
+      "Package": "magrittr",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "2.0.5"
+    },
+    "matrixStats": {
+      "Package": "matrixStats",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.5.0"
+    },
+    "memoise": {
+      "Package": "memoise",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "2.0.1"
+    },
+    "mime": {
+      "Package": "mime",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.13"
+    },
+    "mirai": {
+      "Package": "mirai",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "2.7.2"
+    },
+    "nanonext": {
+      "Package": "nanonext",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.10.2"
+    },
+    "openssl": {
+      "Package": "openssl",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "2.4.2"
+    },
+    "otel": {
+      "Package": "otel",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.2.0"
+    },
+    "patchwork": {
+      "Package": "patchwork",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.3.2"
+    },
+    "pillar": {
+      "Package": "pillar",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.11.1"
+    },
+    "pkgconfig": {
+      "Package": "pkgconfig",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "2.0.3"
+    },
+    "plotly": {
+      "Package": "plotly",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "4.12.1"
+    },
+    "plyr": {
+      "Package": "plyr",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.8.9"
+    },
+    "png": {
+      "Package": "png",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.1.9"
+    },
+    "polyclip": {
+      "Package": "polyclip",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.10.7"
+    },
+    "processx": {
+      "Package": "processx",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "3.9.0"
+    },
+    "promises": {
+      "Package": "promises",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.5.0"
+    },
+    "ps": {
+      "Package": "ps",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.9.3"
+    },
+    "purrr": {
+      "Package": "purrr",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.2.2"
+    },
+    "qvalue": {
+      "Package": "qvalue",
+      "Repository": "Bioconductor",
+      "Source": "Bioconductor",
+      "Version": "2.44.0"
+    },
+    "rappdirs": {
+      "Package": "rappdirs",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.3.4"
+    },
+    "reshape2": {
+      "Package": "reshape2",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.4.5"
+    },
+    "rjson": {
+      "Package": "rjson",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.2.23"
+    },
+    "rlang": {
+      "Package": "rlang",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.3.0"
+    },
+    "rmarkdown": {
+      "Package": "rmarkdown",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "2.31"
+    },
+    "sass": {
+      "Package": "sass",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.4.10"
+    },
+    "scales": {
+      "Package": "scales",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.4.0"
+    },
+    "scatterpie": {
+      "Package": "scatterpie",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.2.6"
+    },
+    "shape": {
+      "Package": "shape",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.4.6.1"
+    },
+    "shiny": {
+      "Package": "shiny",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.14.0"
+    },
+    "snow": {
+      "Package": "snow",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.4.4"
+    },
+    "sourcetools": {
+      "Package": "sourcetools",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.1.7.2"
+    },
+    "spacesXYZ": {
+      "Package": "spacesXYZ",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.6.0"
+    },
+    "stringdist": {
+      "Package": "stringdist",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.9.17"
+    },
+    "stringi": {
+      "Package": "stringi",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.8.9"
+    },
+    "stringr": {
+      "Package": "stringr",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.6.0"
+    },
+    "sys": {
+      "Package": "sys",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "3.4.3"
+    },
+    "systemfonts": {
+      "Package": "systemfonts",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.3.2"
+    },
+    "tcmnetpharma": {
+      "Package": "tcmnetpharma",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.2.1"
+    },
+    "tibble": {
+      "Package": "tibble",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "3.3.1"
+    },
+    "tidydr": {
+      "Package": "tidydr",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.0.6"
+    },
+    "tidygraph": {
+      "Package": "tidygraph",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.3.1"
+    },
+    "tidyr": {
+      "Package": "tidyr",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.3.2"
+    },
+    "tidyselect": {
+      "Package": "tidyselect",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.2.1"
+    },
+    "tidytree": {
+      "Package": "tidytree",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.4.8"
+    },
+    "tinytex": {
+      "Package": "tinytex",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.60"
+    },
+    "treeio": {
+      "Package": "treeio",
+      "Repository": "Bioconductor",
+      "Source": "Bioconductor",
+      "Version": "1.36.1"
+    },
+    "tweenr": {
+      "Package": "tweenr",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "2.0.3"
+    },
+    "utf8": {
+      "Package": "utf8",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.2.6"
+    },
+    "vctrs": {
+      "Package": "vctrs",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.7.3"
+    },
+    "viridis": {
+      "Package": "viridis",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.6.5"
+    },
+    "viridisLite": {
+      "Package": "viridisLite",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.4.3"
+    },
+    "withr": {
+      "Package": "withr",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "3.0.3"
+    },
+    "xfun": {
+      "Package": "xfun",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.60"
+    },
+    "xtable": {
+      "Package": "xtable",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "1.8.8"
+    },
+    "yaml": {
+      "Package": "yaml",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "2.3.12"
+    },
+    "yulab.utils": {
+      "Package": "yulab.utils",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "0.2.4"
+    },
+    "zip": {
+      "Package": "zip",
+      "Repository": "CRAN",
+      "Source": "Repository",
+      "Version": "3.0.2"
+    }
+  },
+  "R": {
+    "Repositories": [
+      {
+        "Name": "CRAN",
+        "URL": "https://cloud.r-project.org"
+      }
+    ],
+    "Version": "4.6.1"
+  }
+}
