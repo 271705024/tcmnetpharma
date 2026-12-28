@@ -13,6 +13,8 @@
 #'   `qc_level_reason`, `cas_verified`, `latin_name_std`, `latin_match_status`).
 #'   When one delivered row maps to several source rows the **worst** level is
 #'   reported (conservative). Requires the standard table (shipped in the bundle).
+#' @param include_missing Logical (default `TRUE`). Passed to the ADME filter:
+#'   keep rows without OB/DL source values (`'no_adme'`); `FALSE` = strict rule.
 #' @param ... additional parameters
 #'
 #' @return data.frame. Columns: `herb`, `molecule_id` (MOL ID), `molecule` (molecule name), `target`,
@@ -30,23 +32,22 @@
 #' gene <- c("MAPK1", "JUN", "FOS", "RAC1", "IL1", "IL6")
 #' target_herbs <- target_herb(gene)
 target_herb <- function(gene, OB.value = 30, DL.value = 0.18,
-                        resolve_herb = FALSE, with_trust = FALSE, ...) {
+                        resolve_herb = FALSE, with_trust = FALSE,
+                        include_missing = TRUE, ...) {
   # 惰性查询（P3.2）：DuckDB 直读 compat parquet
   # 大小写不敏感（2026-10-16）：.tcm_distinct_where 已 lower() 两侧，hit 含规范值；
   # .tcm_ci_match 把用户输入归一到规范大小写再喂给 .tcm_filter。
   hit <- .tcm_distinct_where("Target", gene)
   ci <- .tcm_ci_match(gene, hit)
   if (length(ci$unmatched)) {
-    print(paste0(ci$unmatched, " is/are not in the datasets."))
+    message(paste0(ci$unmatched, " is/are not in the datasets."))
   }
   gene <- ci$canonical
   if (!length(gene)) {
-    return(data.frame(herb = character(), molecule_id = character(),
-                      molecule = character(), target = character(),
-                      adme = character()))
+    return(.tcm_query_empty(resolve_herb = resolve_herb, with_trust = with_trust))
   }
   # 口径「尽量全」（2026-09-28）：缺失 OB/DL 的行保留并以 adme 列标注。
-  extra <- .tcm_adme_where(OB.value, DL.value)
+  extra <- .tcm_adme_where(OB.value, DL.value, include_missing = include_missing)
   out <- .tcm_filter_ex(
     "Target", gene,
     c(herb = "Herb_name_pin_yin", molecule_id = "MOL_ID",

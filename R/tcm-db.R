@@ -2,6 +2,18 @@
 # Design: functions never load the 16M-row compat table into R;
 # always push WHERE filters into DuckDB and materialize small results.
 
+# 统一 DuckDB 连接（bug 1228 / BUG-10）：duckdb 2.0.1 每次新建连接都会打印
+# "keeps downloaded extensions and secrets in a temporary directory" 提示，
+# shared_home = FALSE 显式接受该行为并静音；1.5.5 亦支持（2026-12-28 实测）。
+# 老版本 duckdb 无此形参时自动回退，避免 CI oldrel-1 矩阵报 unused argument。
+.tcm_connect <- function() {
+  if ("shared_home" %in% names(formals(duckdb::duckdb))) {
+    DBI::dbConnect(duckdb::duckdb(shared_home = FALSE))
+  } else {
+    DBI::dbConnect(duckdb::duckdb())
+  }
+}
+
 # --- Case-folding column map (2026-09-22; data fixed 2026-09-26) -----------
 # DuckDB matches column names case-INSENSITIVELY. When a parquet file carries
 # two columns whose names differ only in case, DuckDB keeps the first and
@@ -24,7 +36,7 @@
 # See docs/data-management-spec-2026-08-24.md (3. naming rules) and
 # logs/errors-herb-target-pinyin-2026-09-22.md.
 .tcm_col_probe <- function(path) {
-  con <- DBI::dbConnect(duckdb::duckdb())
+  con <- .tcm_connect()
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE))
   esc <- gsub("'", "''", path)
   real <- DBI::dbGetQuery(con, sprintf(
@@ -122,7 +134,8 @@
   if (type != "disease_name") {
     bad <- x[!grepl("^[A-Za-z0-9]+$", x)]
     if (length(bad)) {
-      print(paste0(bad, " is/are not valid IDs for type = ", type, "."))
+      warning(paste0(bad, " is/are not valid IDs for type = ", type, "."),
+              call. = FALSE)
       x <- setdiff(x, bad)
     }
   }
@@ -132,8 +145,7 @@
     if (identical(match, "exact")) {
       sprintf("lower(trim(disease_name)) IN (%s)", .sql_in(tolower(x)))
     } else {
-      paste0("(", paste(sprintf("contains(lower(disease_name), %s)",
-                                .sql_in(tolower(x))), collapse = " OR "), ")")
+      .tcm_sql_contains("lower(disease_name)", tolower(x))
     }
   } else {
     conds <- vapply(x, function(v) {
@@ -166,9 +178,22 @@
   p
 }
 
+# 拼音键口径归一化（bug 1228 / BUG-02，2026-12-28）：
+# 当前 compat / herb_key_map 的 Herb_name_pin_yin 均为无空格连写（7,057 / 8,249 键，
+# 实测 0 个含空格），而历史文档与旧 herb_pm.rda 使用带空格写法（"ma huang"）。
+# 仅对拼音检索列去内部空白：旧示例恢复可用、中文名口径不变、零键冲突。
+# herb_target 与 .tcm_herb_resolve 共用本入口，防止 resolve_herb=TRUE 再次漏掉。
+.tcm_norm_herb_input <- function(x, type = "Herb_cn_name") {
+  x <- as.character(x)
+  if (identical(type, "Herb_name_pin_yin")) {
+    x <- gsub("\\s+", "", trimws(x))
+  }
+  x
+}
+
 #' @noRd
 .tcm_herb_resolve <- function(x, type = "Herb_cn_name") {
-  x <- as.character(x)
+  x <- .tcm_norm_herb_input(x, type)
   x <- x[!is.na(x) & nzchar(x)]
   if (!length(x)) return(character())
   p <- .tcm_herb_keymap_path()
@@ -201,6 +226,18 @@
   x <- x[!is.na(x) & nzchar(as.character(x))]
   if (!length(x)) return("NULL")
   paste0("'", gsub("'", "''", as.character(x)), "'", collapse = ", ")
+}
+
+# 逐值生成 contains() 条件再 OR（bug 1228 / BUG-01，2026-12-28）。
+# ⚠️ 绝不能把 .sql_in(x) 的逗号列表塞进单个 contains()：那会生成
+#    contains(col, 'a', 'b') → DuckDB Binder Error（与 110-112 行 regexp_matches 坑同源）。
+# 单一实现供 .tcm_disease_where / .tcm_mol_where 共用（铁律 54）。
+.tcm_sql_contains <- function(col, vals) {
+  vals <- vals[!is.na(vals) & nzchar(as.character(vals))]
+  if (!length(vals)) return("FALSE")
+  conds <- vapply(vals, function(v) sprintf("contains(%s, %s)", col, .sql_in(v)),
+                  character(1), USE.NAMES = FALSE)
+  paste0("(", paste(conds, collapse = " OR "), ")")
 }
 
 # ---------------------------------------------------------------------------
@@ -282,6 +319,21 @@
 .TCM_TRUST_COLS <- c("qc_level", "qc_level_reason", "cas_verified",
                      "latin_name_std", "latin_match_status")
 
+# 零结果统一列契约（bug 1228 / BUG-05，2026-12-28）：
+# 四个查询函数（herb_target / target_herb / molecule_serch / target_serch）的
+# 早返回分支此前硬编码 4/5 列，导致 resolve_herb=TRUE 时零结果缺 herb_id、
+# with_trust=TRUE 时缺信任列，下游按列取会报 undefined columns selected。
+# 统一由本函数生成与有结果路径完全一致的列序与类型。
+.tcm_query_empty <- function(resolve_herb = FALSE, with_trust = FALSE,
+                             with_adme = TRUE) {
+  cols <- c("herb", "molecule_id", "molecule", "target")
+  if (isTRUE(with_adme)) cols <- c(cols, "adme")
+  if (isTRUE(resolve_herb)) cols <- c(cols, "herb_id")
+  if (isTRUE(with_trust)) cols <- c(cols, .TCM_TRUST_COLS)
+  as.data.frame(stats::setNames(rep(list(character(0)), length(cols)), cols),
+                stringsAsFactors = FALSE, check.names = FALSE)
+}
+
 #' @noRd
 .tcm_attach_trust <- function(df) {
   if (!nrow(df)) {
@@ -319,7 +371,7 @@
 }
 
 .tcm_query <- function(sql) {
-  con <- DBI::dbConnect(duckdb::duckdb())
+  con <- .tcm_connect()
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE))
   DBI::dbGetQuery(con, sql)
 }

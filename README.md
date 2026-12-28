@@ -35,7 +35,7 @@ tcmnetpharma 提供中药复方/单药的网络药理学分析可视化功能（
 
 ```r
 # 1) 拉取外部化运行时数据（19 个 parquet，~183 MB；首次或数据缺失时执行）
-Rscript tools/fetch-data.R   # 默认从 Zenodo（DOI 10.5281/zenodo.23681366）拉取，可传参覆盖
+Rscript tools/fetch-data.R   # 默认从 Zenodo v1.3.0 版本记录 23681367 拉取（引用概念 DOI 23681366），可传参覆盖
 # 2) 本地构建
 R CMD build .
 R CMD INSTALL tcmnetpharma_*.tar.gz
@@ -62,8 +62,8 @@ R CMD INSTALL tcmnetpharma_*.tar.gz
 ```r
 library(tcmnetpharma)
 
-# 1) 查两味药的成分-靶点（拼音键检索）
-fufang <- herb_target(c("ma huang", "ku xing ren"), type = "Herb_name_pin_yin")
+# 1) 查两味药的成分-靶点（拼音键检索，无空格连写；带空格写法也会自动归一化）
+fufang <- herb_target(c("mahuang", "kuxingren"), type = "Herb_name_pin_yin")
 head(fufang)
 
 # 2) 画成分-靶点网络（view 选数据轴，style 选外观）
@@ -75,7 +75,7 @@ network.data <- xfbdf |>
 tcm_net(network.data, view = "cluster", style = "journal")
 ```
 
-数据本身不必先联网：装好包即含知识库快照。想换成自建/镜像数据源，见下文 `TCMNETPHARMA_DATA_URL`。
+运行时数据不随 git 入库，需先执行上面的 `tools/fetch-data.R`（Windows 便携版已内置）；装好后**分析时不联网**。想换成自建/镜像数据源，见下文 `TCMNETPHARMA_DATA_URL`。
 完整四步流程（含常见坑与参数说明）见 [`docs/QUICKSTART.md`](docs/QUICKSTART.md)。
 
 ## 文档
@@ -123,8 +123,8 @@ tcm_net(network.data, view = "cluster", style = "journal")
 | 项 | 值 |
 |---|---|
 | **DOI（本版本 v1.3.0）** | [`10.5281/zenodo.23681366`](https://doi.org/10.5281/zenodo.23681366) |
-| **发布页** | https://zenodo.org/records/23681366 |
-| **下载基础 URL** | `https://zenodo.org/records/23681366/files` |
+| **引用/发布页（概念记录）** | https://zenodo.org/records/23681366（只用于引用，**`/files` 实测 404**） |
+| **下载基础 URL（v1.3.0 版本记录）** | `https://zenodo.org/records/23681367/files`（与 `tools/fetch-data.R` 默认值一致） |
 | 许可证 | CC BY-NC-SA 4.0 |
 
 ```bash

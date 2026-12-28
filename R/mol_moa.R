@@ -59,7 +59,7 @@ mol_moa <- function(drug, type = "mol_name",
       ORDER BY action_type, target_name",
     .tcm_parquet_path("mol_moa"), w$where, extra))
   if (!nrow(res)) {
-    print(paste0("No mechanism-of-action row for: ", paste(w$x, collapse = ", ")))
+    message(paste0("No mechanism-of-action row for: ", paste(w$x, collapse = ", ")))
     return(empty)
   }
   rownames(res) <- NULL

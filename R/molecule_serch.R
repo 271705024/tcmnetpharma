@@ -57,12 +57,12 @@ molecule_serch <- function(molecule, resolve_herb = FALSE, with_trust = FALSE,
     }
   }
   if (length(ci$unmatched)) {
-    print(paste0(ci$unmatched, " is/are not in the datasets."))
+    message(paste0(ci$unmatched, " is/are not in the datasets."))
   }
   molecule <- c(ci$canonical, alias_extra)
   if (!length(molecule)) {
-    return(data.frame(herb = character(), molecule_id = character(),
-                      molecule = character(), target = character()))
+    return(.tcm_query_empty(resolve_herb = resolve_herb, with_trust = with_trust,
+                            with_adme = FALSE))
   }
   out <- .tcm_filter(
     "Molecule_name", molecule,

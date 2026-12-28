@@ -4,7 +4,10 @@
 #' @param OB.value oral bioavailability
 #' @param DL.value drug-likeness
 #' @param type Writing format of herb name:
-#' "Herb_name_pin_yin" or "Herb_cn_name"
+#' "Herb_name_pin_yin" (pinyin key, no spaces; spaced input is normalized) or
+#' "Herb_cn_name". Invalid values are rejected via `match.arg`.
+#' @param include_missing Logical (default `TRUE`). Keep rows with no OB/DL source
+#' values (labelled `'no_adme'`); `FALSE` restores the stricter pre-2026-09-28 rule.
 #' @param resolve_herb Logical (default `FALSE`). When `TRUE`, each input name is
 #'   expanded to **all retrieval keys of the same herb entity** (via the herb
 #'   entity layer `herb_key_map.parquet`), so that source-side spelling variants
@@ -32,26 +35,29 @@
 #' @importFrom dplyr mutate
 #' @importFrom tidyr replace_na
 #' @examples
-#' herbs <- c("ma huang", "ku xing ren")
+#' herbs <- c("mahuang", "kuxingren")
 #' fufang <- herb_target(herbs, type = "Herb_name_pin_yin")
 #' head(fufang)
 herb_target <- function(herb,
                         OB.value = 30,
                         DL.value = 0.18,
-                        type = "Herb_cn_name",
+                        type = c("Herb_cn_name", "Herb_name_pin_yin"),
                         resolve_herb = FALSE,
                         with_trust = FALSE,
+                        include_missing = TRUE,
                         ...) {
+  # 严格校验 type（bug 1228 / BUG-03）：非法值（如 "herb_id"）此前静默降级为拼音查询
+  type <- match.arg(type)
   # 惰性查询（P3.2）：DuckDB 直读 compat parquet
   check_col <- if (type == "Herb_cn_name") "Herb_cn_name" else "Herb_name_pin_yin"
+  # 拼音键去空格归一化（bug 1228 / BUG-02）：兼容历史文档 "ma huang" 写法与当前连写键
+  herb <- .tcm_norm_herb_input(herb, type)
   # herb 实体归一（P0-B，2026-10-12）：显式开启才展开，默认口径不变。
   # 解决「同名异键漏检」——源侧同一味药有多种拼法，精确匹配只命中其中一个。
   if (isTRUE(resolve_herb)) {
     herb <- unique(.tcm_herb_resolve(herb, type = type))
     if (!length(herb)) {
-      return(data.frame(herb = character(), molecule_id = character(),
-                        molecule = character(), target = character(),
-                        adme = character()))
+      return(.tcm_query_empty(resolve_herb = resolve_herb, with_trust = with_trust))
     }
   }
   # 列名映射与 WHERE 构造均由 .tcm_distinct_where() 内部完成（契约统一，
@@ -61,16 +67,15 @@ herb_target <- function(herb,
   hit <- .tcm_distinct_where(check_col, herb)
   ci <- .tcm_ci_match(herb, hit)
   if (length(ci$unmatched)) {
-    print(paste0(ci$unmatched, " is/are not in the datasets."))
+    message(paste0(ci$unmatched, " is/are not in the datasets."))
   }
   herb <- ci$canonical
   if (!length(herb)) {
-    return(data.frame(herb = character(), molecule_id = character(),
-                      molecule = character(), target = character(),
-                      adme = character()))
+    return(.tcm_query_empty(resolve_herb = resolve_herb, with_trust = with_trust))
   }
-  # 口径「尽量全」（2026-09-28）：缺失 OB/DL 的行保留并以 adme 列标注。
-  extra <- .tcm_adme_where(OB.value, DL.value)
+  # 口径「尽量全」（2026-09-28）：缺失 OB/DL 的行保留并以 adme 列标注；
+  # include_missing = FALSE 回退严格口径（bug 1228 / NEW-01：此前被 ... 静默吞掉）。
+  extra <- .tcm_adme_where(OB.value, DL.value, include_missing = include_missing)
   out <- .tcm_filter_ex(
     check_col, herb,
     c(herb = "Herb_name_pin_yin", molecule_id = "MOL_ID",

@@ -60,26 +60,26 @@
 
 ### P1 — 复现性增强（建议发版前）
 
-- [x] **P1 覆盖率 covr**：`Suggests: covr` + `tools/coverage.sh` 已就位；**本机实测 84.2%**（最大盲区 `tcm_kegg.R` 8.5%，绘图类 50–70%，其余 85–100%）。交互报告见 `coverage-report/index.html`（或 `tools/coverage.sh` 复现）。KEGG 函数因不随包分发（运行时联网抓取）覆盖率低属预期。
+- [x] **P1 覆盖率 covr**：`Suggests: covr` + `tools/coverage.sh` 已就位；**本机实测 84.2%**（最大盲区 `tcm_kegg.R` 8.5%，绘图类 50–70%，其余 85–100%）。交互报告见 `coverage-report/index.html`（**作者本地审计产物，未随仓库分发**；可用 `tools/coverage.sh` 复现）。KEGG 函数因不随包分发（运行时联网抓取）覆盖率低属预期。
 - [x] **P1 多版本 R（已推送 Gitee `main`）**：`.github/workflows/ci.yml` 加 `matrix.r = [release, oldrel-1]`，`fail-fast: false`，`oldrel-1` 设 `continue-on-error`（**非阻断观察道**，避免老版本 Bioc/Remotes 依赖把已绿门禁染红）；`covr` 只在 `release` 跑，artifact 名带 R 版本。`.gitee/workflows/ci.yml` 保持单版本并注明差异。**检查项名变为 `check (release)` / `check (oldrel-1)`**（若配了分支保护需同步改名）；升为阻断门禁需另一次 go-decision。
-- [x] **P1 数据完整性 E2E（本机部分）**：`tools/fetch-data.R` 已从 Zenodo 拉 19 个 parquet（184M）落 `inst/extdata` 并被 `.gitignore` 正确忽略；`test-data-contract.R` 隔离跑**全绿**（schema/维度/类型/关键链契约对真实数据成立）。SHA-256 比对 + 发布版本断言建议作为手动/定时任务（183MB 重，不进每次 push）。
+- [x] **P1 数据完整性 E2E（本机部分）**：`tools/fetch-data.R` 已从 Zenodo 拉 19 个 parquet（184M）落 `inst/extdata` 并被 `.gitignore` 正确忽略；`test-data-contract.R` 隔离跑**全绿**（schema/维度/类型/关键链契约对真实数据成立）。2026-12-28 起 `tools/fetch-data.R` 已按 `tools/data-sha256sums.txt` 逐文件校验大小与 SHA-256、支持完整跳过与断点续传（bug 1228 / BUG-06）；发布版本断言仍建议作为手动/定时任务。
 - [x] **P1 可复现/归档校验**：新增 `tools/verify-manifest.py`（复用 `make-manifest.py` 的 `sha256_of()`，校验行格式 / 条数与 `# files:` 一致 / 路径不越界 / 文件存在 / SHA-256 逐条相符）。实测：两份真实 manifest（数据集 19 文件、软件快照 1 文件）**均可还原**；自检 4 条异常路径（篡改、缺失、坏行、条数不符）全部被检出。见 §8。
 
 ### P2 — 卫生与加固（可延后）
 
 - [ ] **P2 lintr / goodpractice** 静态门禁。
 - [x] **P2 性能基准**：代表链路实测（R 4.6.1，真实 184M 数据）：`disease_target` 0.29s/2505行、`tcm_intersect_target` 2.05s/1115交集、`tcm_ppi` 0.10s/1446边、`ppi_plot+ggsave` 1.97s、**`tcm_enrich` 三源离线 53.9s**（首次加载 clusterProfiler/DOSE 固定开销）、**峰值内存 ~776 MB**。16GB 非技术机可承受。
-- [ ] **P2 secret 扫描 + 下载签名校验**：
-  - ✅ **凭证扫描已完成**（2026-11-11）：`tools/qa-audit.py secrets`，复用 `tools/git-hooks/pre-commit` C5 规则，扫两仓库 656 个已跟踪文本文件 → **0 内容命中 / 0 可疑路径**。报告 `docs/secret-scan-2026-11-11.md`。
-  - ⬜ **下载签名校验未做**：`tools/fetch-data.R` 目前只按文件名拉取、未按 `SHA256SUMS` 校验内容（CI / exe 打包链路同源）。补强需改拉数据主链路，属影响已绿 CI 的改动，**待 boss 拍板**。
-  - ⬜ lintr / goodpractice 仍未做（上一行）。
+- [x] **P2 secret 扫描 + 下载校验**（2026-12-28 收口）：
+  - ✅ **凭证扫描已完成**（2026-11-11，作者本地审计，未随仓库分发）：`tools/qa-audit.py secrets`，复用 `tools/git-hooks/pre-commit` C5 规则，扫两仓库 656 个已跟踪文本文件 → **0 内容命中 / 0 可疑路径**。报告 `docs/secret-scan-2026-11-11.md`（母工作区私有）。
+  - ✅ **下载 SHA-256 校验已做**（2026-12-28，bug 1228 / BUG-06）：`tools/fetch-data.R` + `tools/data-sha256sums.txt` 锁定 Zenodo v1.3.0 的 19 个 parquet，逐文件校验大小/哈希，支持跳过与断点续传；官方源严格校验，自定义镜像仅作提示。
+  - ⬜ lintr / goodpractice 仍未做。
 
 ---
 
 ## 5. 铁律相关审计结论（发版前复查项）
 
 - **铁律 91「随机夹具定时炸弹」**：✅ 已规避。所有 `runif/sample` 前均跟 `set.seed(...)`（helper-enrich-fixture、tests/testthat/test-smoke-all-exports.R、test-sankey-*.R、test-pathway-ccplot-render 等），确定性夹具，不会 flake。
-- **铁律 90「遗留脚本失效」**：✅ **静态审计已完成**（2026-11-11）：`tools/qa-audit.py legacy` 扫 `data-raw/`、`tools/`、`TCMNP-main/tools/` 共 **144 个脚本**（.py/.sh/.R/.ps1）→ 语法失败 **0**、CRLF/BOM **0**、自称废弃 **0**、需复核 **4**（均为 `library(TCMNP)` / `TCMNP::` 字样，逐一核对为历史注释或 git-hook 测试夹具，无活代码失效）。报告 `docs/legacy-script-audit-2026-11-11.md`。
+- **铁律 90「遗留脚本失效」**：✅ **静态审计已完成**（2026-11-11）：`tools/qa-audit.py legacy` 扫 `data-raw/`、`tools/`、`TCMNP-main/tools/` 共 **144 个脚本**（.py/.sh/.R/.ps1）→ 语法失败 **0**、CRLF/BOM **0**、自称废弃 **0**、需复核 **4**（均为 `library(TCMNP)` / `TCMNP::` 字样，逐一核对为历史注释或 git-hook 测试夹具，无活代码失效）。报告 `docs/legacy-script-audit-2026-11-11.md`（**作者本地审计，未随仓库分发**）。
   - 限制：只读静态扫描，**未实跑**有写副作用的上传/下载/导出脚本；`tools/fetch-data.R` 此前已实测可跑（拉 19 个 parquet 成功）。
   - 注：`TCMNP` 仍是数据集名 / 仓库名，裸字面量不算失效；真正的旧包 API 调用才有风险。
 - **`tests/testthat.R` 旧包依赖**：⚠️ 本地依赖"旧包 TCMNP 已卸载"才能测对新包；**CI 已绕开**（临时库构建）；但本地跑测试仍须遵守其新鲜度守卫。
@@ -121,7 +121,7 @@
 - **总行覆盖率 84.2%**；320+ test_that 块全绿（covr 构建 + 跑测无失败）。
 - 最大盲区 `R/tcm_kegg.R` **8.5%**（KEGG 不随包分发、运行时联网抓取，低覆盖属预期）。
 - 绘图类 50–70%（dock_plot / etcm / venn_plot / enrich-order / enrich-source / alluvial_dot / tcm_sankey_dot / degree_plot / dot_sankey* / pathway_cirplot）；其余多在 85–100%。
-- 交互报告：`coverage-report/index.html`（由 `tools/coverage.sh` 或 `covr::report()` 复现；可直接点开看每行未覆盖代码）。
+- 交互报告：`coverage-report/index.html`（**作者本地审计产物，未随仓库分发**；由 `tools/coverage.sh` 或 `covr::report()` 复现；可直接点开看每行未覆盖代码）。
 
 ### 7.3 数据完整性 E2E（本机部分）
 - `tools/fetch-data.R` 从 Zenodo（TCMNP_1.3.0）拉 **19 个 parquet（184M）** 落 `inst/extdata`，被 `.gitignore` 正确忽略（不入库、随发布另分发）。
@@ -149,9 +149,9 @@
 | P0-2 实际干净机验收 | ⬜ **仍未做** | 需 boss 第二台机 |
 | P1 归档可还原 | ✅ 工具 + 真实验证 | `tools/verify-manifest.py`；2 份真实 manifest 全绿，4 条异常路径全检出 |
 | P1 CI 多版本 R | ✅ 已落地并推送 | `.github/workflows/ci.yml` matrix；YAML 解析通过、LF/无 BOM/无 tab |
-| P2 凭证扫描 | ✅ 0 命中 | `docs/secret-scan-2026-11-11.md`（656 文件） |
-| 铁律 90 遗留脚本 | ✅ 静态审计完成 | `docs/legacy-script-audit-2026-11-11.md`（144 脚本，0 语法失败） |
-| P2 lintr / 下载签名校验 | ⬜ 未做 | 影响已绿 CI，待 boss 拍板 |
+| P2 凭证扫描 | ✅ 0 命中 | `docs/secret-scan-2026-11-11.md`（656 文件，作者本地，未随仓库分发） |
+| 铁律 90 遗留脚本 | ✅ 静态审计完成 | `docs/legacy-script-audit-2026-11-11.md`（144 脚本，0 语法失败，作者本地，未随仓库分发） |
+| P2 lintr / 下载签名校验 | ✅ 下载校验已做 / ⬜ lintr 未做 | `tools/data-sha256sums.txt`（19 文件 SHA-256 + 大小，bug 1228 / BUG-06） |
 
 ### 8.2 本轮新增 / 修改文件
 
@@ -163,8 +163,8 @@
 | `TCMNP-main/.github/workflows/ci.yml` | 修改 | 加 `release`/`oldrel-1` matrix，老版本非阻断 |
 | `TCMNP-main/.gitee/workflows/ci.yml` | 修改 | 仅注释说明两文件差异，运行逻辑不变 |
 | `TCMNP-main/docs/QA-CHECKLIST.md` | 修改 | §2/§4/§5/§6/§8 状态回填与口径修正 |
-| `tools/qa-audit.py`（母工作区） | 新增 | 遗留脚本 + 凭证只读审计器 |
-| `docs/legacy-script-audit-2026-11-11.md`、`docs/secret-scan-2026-11-11.md` | 新增 | 审计报告 |
+| `tools/qa-audit.py`（母工作区私有，未随仓库分发） | 新增 | 遗留脚本 + 凭证只读审计器 |
+| `docs/legacy-script-audit-2026-11-11.md`、`docs/secret-scan-2026-11-11.md`（母工作区私有，未随仓库分发） | 新增 | 审计报告 |
 | `docs/PROGRESS.md`（母工作区） | 修改 | 追加本轮进展 |
 | `TCMNP-main/CITATION.cff`、`inst/CITATION`、`README.md` | 修改 | 口径修复：双作者署名（Zheng, JianXiao + Yu, Hui Juan）、软件概念 DOI、0.2.1 |
 | `data-raw/exe-bundle/{CITATION,使用说明,数据来源与许可}.txt`（母工作区） | 修改 | 发行包文本模板口径修复（含新发现的第 5 处） |

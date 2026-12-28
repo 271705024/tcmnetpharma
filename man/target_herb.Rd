@@ -10,6 +10,7 @@ target_herb(
   DL.value = 0.18,
   resolve_herb = FALSE,
   with_trust = FALSE,
+  include_missing = TRUE,
   ...
 )
 }
@@ -31,6 +32,9 @@ columns of the standard table are attached per row (\code{qc_level},
 \code{qc_level_reason}, \code{cas_verified}, \code{latin_name_std}, \code{latin_match_status}).
 When one delivered row maps to several source rows the \strong{worst} level is
 reported (conservative). Requires the standard table (shipped in the bundle).}
+
+\item{include_missing}{Logical (default \code{TRUE}). Passed to the ADME filter:
+keep rows without OB/DL source values (\code{'no_adme'}); \code{FALSE} = strict rule.}
 
 \item{...}{additional parameters}
 }

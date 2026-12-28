@@ -244,8 +244,8 @@ boss 2026-10-27 拍板：**改为「最大兼容（非商用）」= `CC BY-NC-SA
 ## 8. 上传后回填（✅ 已完成 2026-10-27）
 
 实际回填值：
-- `README.md` → 「运行时数据（外部化）」+「引用」：DOI `10.5281/zenodo.23681366`、发布页、基础 URL `https://zenodo.org/records/23681366/files`
-- `tools/fetch-data.R` → `default_data_url` 默认即上述 Zenodo 地址（不传参直接可用）
+- `README.md` → 「运行时数据（外部化）」+「引用」：引用概念 DOI `10.5281/zenodo.23681366`、概念发布页 `https://zenodo.org/records/23681366`；**下载基础 URL 必须锁定版本记录** `https://zenodo.org/records/23681367/files`（概念记录 `/files` 实测 404，见 bug 1228 / BUG-07）
+- `tools/fetch-data.R` → `default_data_url` 默认即上述版本记录地址 `23681367/files`（不传参直接可用）
 
 1. **README.md「运行时数据（外部化）」一节**：把 `<owner>/<repo>` 占位替换为 Zenodo 基础 URL，例如：
    ```

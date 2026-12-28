@@ -77,8 +77,8 @@ mol_indication <- function(drug, type = "mol_name",
       ORDER BY max_phase_for_ind DESC, mesh_heading",
     .tcm_parquet_path("mol_indication"), w$where, paste(extra, collapse = " AND ")))
   if (!nrow(res)) {
-    print(paste0("No indication at min_phase ", min_phase,
-                 " for: ", paste(w$x, collapse = ", ")))
+    message(paste0("No indication at min_phase ", min_phase,
+                   " for: ", paste(w$x, collapse = ", ")))
     return(empty)
   }
   rownames(res) <- NULL
@@ -115,7 +115,8 @@ mol_indication <- function(drug, type = "mol_name",
   if (type != "mol_name") {
     bad <- x[!grepl("^[A-Za-z0-9:-]+$", x)]
     if (length(bad)) {
-      print(paste0(bad, " is/are not valid IDs for type = ", type, "."))
+      warning(paste0(bad, " is/are not valid IDs for type = ", type, "."),
+              call. = FALSE)
       x <- setdiff(x, bad)
     }
   }
@@ -128,8 +129,7 @@ mol_indication <- function(drug, type = "mol_name",
     if (identical(match, "exact")) {
       sprintf("lower(trim(mol_name)) IN (%s)", .sql_in(tolower(x)))
     } else {
-      paste0("(", paste(sprintf("contains(lower(mol_name), %s)",
-                                .sql_in(tolower(x))), collapse = " OR "), ")")
+      .tcm_sql_contains("lower(mol_name)", tolower(x))
     }
   } else if (type == "mol_chembl_id") {
     sprintf("lower(mol_chembl_id) IN (%s)", .sql_in(tolower(x)))

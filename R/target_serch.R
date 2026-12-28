@@ -28,12 +28,12 @@ target_serch <- function(target, resolve_herb = FALSE, with_trust = FALSE, ...) 
   hit <- .tcm_distinct_where("Target", target)
   ci <- .tcm_ci_match(target, hit)
   if (length(ci$unmatched)) {
-    print(paste0(ci$unmatched, " is/are not in the datasets."))
+    message(paste0(ci$unmatched, " is/are not in the datasets."))
   }
   target <- ci$canonical
   if (!length(target)) {
-    return(data.frame(herb = character(), molecule_id = character(),
-                      molecule = character(), target = character()))
+    return(.tcm_query_empty(resolve_herb = resolve_herb, with_trust = with_trust,
+                            with_adme = FALSE))
   }
   out <- .tcm_filter(
     "Target", target,

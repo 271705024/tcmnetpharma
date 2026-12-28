@@ -99,7 +99,7 @@ test_that("Layer A 一次源疾病本体映射表存在且结构稳定 (2026-10-
   testthat::skip_if_not(file.exists(p),
                         "layer_a_disease_ontology_map.parquet 不可用（开发期未构建）")
   # duckdb 在 Imports 中，读取比 arrow 在 C-locale 下更稳（避免 string 列读数异常）
-  con <- DBI::dbConnect(duckdb::duckdb())
+  con <- get(".tcm_connect", envir = getNamespace("tcmnetpharma"))()
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
   tbl <- DBI::dbGetQuery(con, sprintf("SELECT * FROM read_parquet('%s')", p))
   # 实测 7,157 行；阈值留缓冲

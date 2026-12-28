@@ -286,6 +286,17 @@
   total_n <- igraph::vcount(net)
   total_e <- igraph::ecount(net)
 
+  # 空图早返回（bug 1228 / BUG-11，2026-12-28）：0 顶点图进入下方 min_degree
+  # 分支会调用 max(integer(0)) 触发 "no non-missing arguments to max" 警告，
+  # 随后 sprintf("%d", -Inf) 抛 "invalid format '%d'" 错误。直接返回空图契约。
+  if (total_n == 0L) {
+    return(list(net = net, report = list(
+      shown_nodes = 0L, total_nodes = 0L, shown_edges = 0L, total_edges = 0L,
+      capped = FALSE, cap_used = cap, floored = FALSE, floor_dropped = 0L,
+      floor_isolated = 0L, floor_rounds = 0L
+    )))
+  }
+
   # ---- ① 度数下限先行（2026-10-28 修 D1）--------------------------------
   # ⚠️ 旧实现的 `min_degree` 只在下游 `.tcm_filter_igraph()` 生效，而那里
   #    `vcount <= max_nodes` 时会提前 return → 「不想截断、只想按度数筛」

@@ -193,6 +193,15 @@ tcm_net <- function(network.data,
                            min_degree, capt$report))
   }
 
+  # 空图（bug 1228 / BUG-11）：ggraph 布局对 0 顶点图报 "n must be a positive integer"，
+  # 直接返回空 ggplot 并保留 cap_report 契约，避免不友好警告与格式错误。
+  if (igraph::vcount(net) == 0L) {
+    p <- ggplot2::ggplot() + ggplot2::theme_void() +
+      ggplot2::labs(title = "tcm_net: empty network")
+    attr(p, "cap_report") <- capt$report
+    return(p)
+  }
+
   p <- .tcm_net_plot(
     net, view = view, style = style,
     node.size = node.size, label.size = label.size,

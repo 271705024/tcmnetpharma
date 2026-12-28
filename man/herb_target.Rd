@@ -8,9 +8,10 @@ herb_target(
   herb,
   OB.value = 30,
   DL.value = 0.18,
-  type = "Herb_cn_name",
+  type = c("Herb_cn_name", "Herb_name_pin_yin"),
   resolve_herb = FALSE,
   with_trust = FALSE,
+  include_missing = TRUE,
   ...
 )
 }
@@ -22,7 +23,8 @@ herb_target(
 \item{DL.value}{drug-likeness}
 
 \item{type}{Writing format of herb name:
-"Herb_name_pin_yin" or "Herb_cn_name"}
+"Herb_name_pin_yin" (pinyin key, no spaces; spaced input is normalized) or
+"Herb_cn_name". Invalid values are rejected via \code{match.arg}.}
 
 \item{resolve_herb}{Logical (default \code{FALSE}). When \code{TRUE}, each input name is
 expanded to \strong{all retrieval keys of the same herb entity} (via the herb
@@ -39,6 +41,9 @@ When one delivered row maps to several source rows the \strong{worst} level is
 reported (conservative). Rationale: trust information that users cannot
 reach is effectively not delivered.}
 
+\item{include_missing}{Logical (default \code{TRUE}). Keep rows with no OB/DL source
+values (labelled \code{'no_adme'}); \code{FALSE} restores the stricter pre-2026-09-28 rule.}
+
 \item{...}{additional parameters}
 }
 \value{
@@ -51,7 +56,7 @@ has no OB/DL for this pair and it is now retained instead of dropped).
 Screen targets based on ingredients from Chinese herbal medicine
 }
 \examples{
-herbs <- c("ma huang", "ku xing ren")
+herbs <- c("mahuang", "kuxingren")
 fufang <- herb_target(herbs, type = "Herb_name_pin_yin")
 head(fufang)
 }

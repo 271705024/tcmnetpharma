@@ -27,6 +27,8 @@
 #'   (no implicit threshold — nothing is silently dropped).
 #' @param resolve_herb passed to \code{\link{herb_target}}; expand alternative
 #'   spellings of the same herb entity.
+#' @param include_missing passed to \code{\link{herb_target}}; keep herb-side rows
+#'   with no OB/DL source values (default \code{TRUE}), or \code{FALSE} for strict rule.
 #'
 #' @return A \code{data.frame} with one row per intersected target, ordered by
 #'   \code{disease_score} then by \code{n_molecule} (both descending):
@@ -70,7 +72,8 @@ tcm_intersect_target <- function(herb, disease,
                                  match = c("exact", "contains"),
                                  OB.value = 30, DL.value = 0.18,
                                  min_score = 0,
-                                 resolve_herb = FALSE) {
+                                 resolve_herb = FALSE,
+                                 include_missing = TRUE) {
   # 类型归一（与 tcm_enrich 同源）：GUI 的 JSON→R 可能把字符串/数组转成 list，
   # 而下游 `type == "Herb_cn_name"` 这类比较对 list 会直接报错（错误信息还
   # 完全看不出是类型问题）。包层宽容，让集成方不必各自记得 unlist。
@@ -119,7 +122,8 @@ tcm_intersect_target <- function(herb, disease,
   }
 
   ht <- herb_target(herb, OB.value = OB.value, DL.value = DL.value,
-                    type = type, resolve_herb = resolve_herb)
+                    type = type, resolve_herb = resolve_herb,
+                    include_missing = include_missing)
   if (is.null(ht) || nrow(ht) == 0L) {
     warning("No herb targets found for: ", paste(herb, collapse = ", "),
             call. = FALSE)

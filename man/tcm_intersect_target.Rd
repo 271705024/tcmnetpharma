@@ -13,7 +13,8 @@ tcm_intersect_target(
   OB.value = 30,
   DL.value = 0.18,
   min_score = 0,
-  resolve_herb = FALSE
+  resolve_herb = FALSE,
+  include_missing = TRUE
 )
 }
 \arguments{
@@ -40,6 +41,9 @@ same semantics as \code{\link{disease_target}}. Default \code{0}
 
 \item{resolve_herb}{passed to \code{\link{herb_target}}; expand alternative
 spellings of the same herb entity.}
+
+\item{include_missing}{passed to \code{\link{herb_target}}; keep herb-side rows
+with no OB/DL source values (default \code{TRUE}), or \code{FALSE} for strict rule.}
 }
 \value{
 A \code{data.frame} with one row per intersected target, ordered by

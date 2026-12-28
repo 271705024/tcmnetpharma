@@ -5,18 +5,21 @@
 
 ---
 
-## 0. 装好就能用
+## 0. 先拉数据，再装包
+
+```bash
+# 首次：在包源码根目录执行，拉运行时数据（19 个 parquet，约 183 MB）
+# 支持 SHA-256 校验、完整跳过与断点续传；弱网重跑即可恢复
+Rscript tools/fetch-data.R
+R CMD build .
+```
 
 ```r
-# 首次：拉运行时数据（19 个 parquet，约 183 MB，从 Zenodo 断点续传）
-# 在包源码根目录执行一次即可
-# Rscript tools/fetch-data.R
-
-install.packages("tcmnetpharma_0.2.0.tar.gz", repos = NULL, type = "source")
+install.packages("tcmnetpharma_0.2.1.tar.gz", repos = NULL, type = "source")
 library(tcmnetpharma)
 ```
 
-数据随包离线可用，**分析时不联网**。只有 KEGG 维度需要联网（本包不分发 KEGG，见文末）。
+运行时数据已外置、不随 git 入库（Windows 便携版已内置）；拉取完成后**分析时不联网**。只有 KEGG 维度需要联网（本包不分发 KEGG，见文末）。
 
 ---
 
@@ -32,7 +35,7 @@ head(hit_herb)
 # ...
 ```
 
-- `type` 可选 `Herb_cn_name`（中文名）、`Herb_name_pin_yin`（拼音）、`herb_id` 等；
+- `type` 仅支持 `Herb_cn_name`（中文名）与 `Herb_name_pin_yin`（拼音键，无空格连写如 `mahuang`，也兼容 `ma huang` 带空格写法并自动归一化）；不支持 `herb_id`（需按 ID 关联请查 `herb_key_map.parquet`）；
 - `adme` 列：`ok` = 过 OB/DL 阈值，`no_adme` = 源侧无 ADME 数据但**保留**（2026-09-28「尽量全」口径）。要旧的严格口径传 `include_missing = FALSE`。
 
 ### 第二步 · 交集：药和病的共同靶点
@@ -65,7 +68,7 @@ tcm_modules(hit_herb, algorithm = "louvain")                    # 模块划分
 tcm_ppi(hit$target_symbol, min_score = 700) |> ppi_plot(view = "hub")
 ```
 
-- 网络的 `view` 是**数据轴**（`overview` / `cluster` / `hub`），`style` 是**外观轴**（`default` / `journal` / `cytoscape` / `presentation` / `minimal`）——两者正交，15 种组合都可用。
+- 网络的 `view` 是**数据轴**（`overview` / `cluster` / `hub`），`style` 是**外观轴**（`default` / `journal` / `cytoscape` / `presentation`）——两者正交，共 **12 种组合**都可用。（`minimal` 仅实现于 `ppi_plot()`，不是 `tcm_net()` 的 style。）
 - `tcm_ppi()` 的 `min_score`：700 high / 400 medium / 150 low（STRING 置信度）。
 
 ---

@@ -29,7 +29,7 @@
 
 ### 如果你是「普通用户」（推荐）
 
-1. 拿到 `tcmnetpharma-0.2.0-windows.zip`，**解压**（右键 → 解压到当前文件夹）
+1. 拿到 v0.2.1 发布页的 7 个分片（`.zip.001` … `.zip.007`）、`merge-parts.bat` 与 `SHA256SUMS.txt`，放在**同一目录**后双击 `merge-parts.bat` 合并并校验，再**解压**得到的 zip
 2. 进入解压后的文件夹，**双击 `tcmnetpharma.exe`**
 3. 第一次打开可能要等几秒到几十秒（软件在加载数据），窗口出来后就能用了
 
@@ -40,7 +40,8 @@
 也可以用 R 直接调用它的函数：
 
 ```r
-install.packages("tcmnetpharma_0.2.0.tar.gz", repos = NULL, type = "source")
+# R 源码包安装前先在源码根目录执行 Rscript tools/fetch-data.R 拉取外置数据
+install.packages("tcmnetpharma_0.2.1.tar.gz", repos = NULL, type = "source")
 library(tcmnetpharma)
 
 # 查「甘草」的成分-靶点
@@ -281,4 +282,4 @@ KEGG 富集需要联网抓取数据，第一次约 30–90 秒，之后会缓存
 
 ---
 
-*手册版本：随 0.2.0（2026-10）发布。*
+*手册版本：对齐 tcmnetpharma 0.2.1（2026-12 校订，对应 v0.2.1 七分片发布形态）。*

@@ -66,7 +66,7 @@ disease_target <- function(disease, type = "disease_name",
     "SELECT DISTINCT disease_id FROM read_parquet('%s') WHERE %s",
     .tcm_parquet_path("disease"), w$where))$disease_id
   if (!length(ids)) {
-    print(paste0(w$x, " is/are not in the datasets."))
+    message(paste0(w$x, " is/are not in the datasets."))
     return(empty)
   }
 
@@ -79,8 +79,8 @@ disease_target <- function(disease, type = "disease_name",
     .tcm_parquet_path("disease_target"), .sql_in(ids),
     sprintf("%.6f", as.numeric(min_score))))
   if (!nrow(res)) {
-    print(paste0("No target association above score ", min_score,
-                 " for: ", paste(w$x, collapse = ", ")))
+    message(paste0("No target association above score ", min_score,
+                   " for: ", paste(w$x, collapse = ", ")))
     return(empty)
   }
   rownames(res) <- NULL

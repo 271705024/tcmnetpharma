@@ -53,7 +53,7 @@ disease_serch <- function(disease, type = "disease_name",
     "SELECT disease_id, disease_name, mesh_id, umls_id, matched
        FROM read_parquet('%s') WHERE %s", .tcm_parquet_path("disease"), w$where))
   if (!nrow(hit)) {
-    print(paste0(w$x, " is/are not in the datasets."))
+    message(paste0(w$x, " is/are not in the datasets."))
     return(empty)
   }
   # 同一疾病命中多条输入时只留一行；按 disease_id 数值排序便于比对
