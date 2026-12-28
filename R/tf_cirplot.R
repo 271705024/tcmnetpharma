@@ -115,6 +115,6 @@ tf_cirplot <- function(data,
     }
     circos.clear()
   } else {
-    print("The data must be a data frame with two columns.")
+    stop("The data must be a data frame with two columns.", call. = FALSE)
   }
 }

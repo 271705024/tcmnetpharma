@@ -102,7 +102,7 @@ pathway_ccplot <- function(data,
         dplyr::mutate(frequen = as.numeric("1")) %>%
         dplyr::distinct()
     } else {
-      print("The label.name is 'ID' or 'Description'. ")
+      stop("The label.name is 'ID' or 'Description'. ", call. = FALSE)
     }
   } else {
     path <- separate_rows(data[1:top, ], 2, sep = "/")

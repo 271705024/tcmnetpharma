@@ -12,9 +12,11 @@
 # 支持 SHA-256 校验、完整跳过与断点续传；弱网重跑即可恢复
 Rscript tools/fetch-data.R
 R CMD build .
+R CMD INSTALL tcmnetpharma_0.2.1.tar.gz
 ```
 
 ```r
+# 上面 bash 块已完成安装；若要在 R 会话内单独安装，用下面这行
 install.packages("tcmnetpharma_0.2.1.tar.gz", repos = NULL, type = "source")
 library(tcmnetpharma)
 ```
@@ -88,6 +90,7 @@ Windows 便携版（`tcmnetpharma.exe`）封装了同样的四步流程，双击
 | 富集报 "no significant" | 输入基因太少或阈值太严。放宽 `pvalueCutoff` / `qvalueCutoff`，或 `minGSSize` |
 | 想要 KEGG 通路 | 接口内置、数据不随包分发：`tcm_enrich(hit$target_symbol, ont = "KEGG")` 会联网抓取（首次较慢，之后走本地缓存 30 天），返回对象带 `attr(x, "kegg_snapshot")` 记录快照日期，写论文时请报告该日期。也可自行 `clusterProfiler::enrichKEGG()`，返回值同样能喂给 `bar_plot()` / `pathway_cirplot()` |
 | 装包时报找不到 `inst/extdata/*.parquet` | 运行时数据未拉取，先跑 `Rscript tools/fetch-data.R` |
+| 传入空向量报 `` `herb` is empty `` / `` `gene` is empty after removing NA/duplicates `` | 刻意的参数校验契约（显式 error，不静默返回空结果）：`tcm_intersect_target()` 要求 `herb` 非空、`tcm_enrich()` 要求去除 NA/重复后 `gene` 非空，传入至少一个有效输入即可 |
 | 想换数据源（内网镜像） | `export TCMNETPHARMA_DATA_URL="https://<mirror>/tcmnetpharma-data"` 后再跑拉取脚本 |
 
 ---

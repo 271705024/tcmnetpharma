@@ -77,7 +77,7 @@ cir_plot <- function(data,
   } else if (is.data.frame(data)) {
     enrich.res <- data
   } else {
-    print("The data format must be S4 object or data frame.")
+    stop("The data format must be S4 object or data frame.", call. = FALSE)
   }
   enrich.res$left <- 0
   enrich.res$this_pathway_gene <- enrich.res$BgRatio %>%

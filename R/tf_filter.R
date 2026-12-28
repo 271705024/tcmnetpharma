@@ -15,6 +15,6 @@ tf_filter <- function(data) {
     tf.data <- trrust[trrust$TF %in% data$gene, ] %>% as.data.frame()
     return(tf.data)
   } else {
-    print("The data must be character as human or mouse gene symbol.")
+    stop("The data must be character as human or mouse gene symbol.", call. = FALSE)
   }
 }

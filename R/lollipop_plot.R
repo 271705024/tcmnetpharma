@@ -57,7 +57,7 @@ lollipop_plot <- function(data,
   } else if (is.data.frame(data)) {
     data <- data %>% tidyr::drop_na()
   } else {
-    print("The data format must be S4 object or data frame.")
+    stop("The data format must be S4 object or data frame.", call. = FALSE)
   }
   data2 <- dplyr::mutate(data,
     richFactor = Count / as.numeric(sub(

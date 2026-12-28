@@ -68,7 +68,7 @@ tcm_compound <- function(data,
     ), "%") %>%
       as.character()
   } else {
-    print("The data must be a data frame.")
+    stop("The data must be a data frame.", call. = FALSE)
   }
   # color settings
   plot.color <- grDevices::colorRampPalette(

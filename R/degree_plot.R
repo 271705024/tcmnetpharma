@@ -135,6 +135,6 @@ degree_plot <- function(data,
       scale_y_continuous(expand = c(0, 0))
     return(.tcm_style_apply(p, style))
   } else {
-    print("The plot.set must be 'horizontal' or 'vertical'.")
+    stop("The plot.set must be 'horizontal' or 'vertical'.", call. = FALSE)
   }
 }

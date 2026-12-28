@@ -30,7 +30,7 @@ venn_result <- function(data) {
         colnames(data) <- c("source", "gene")
       }
     } else {
-      print("The data must be a data frame with two columns.")
+      stop("The data must be a data frame with two columns.", call. = FALSE)
     }
   }
   database <- unique(data$source)

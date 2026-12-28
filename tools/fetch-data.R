@@ -15,9 +15,11 @@
 #         不可直接改成概念记录号，否则本机 fetch / CI / exe 打包全部断流）
 # 其他源：任何提供同名 19 个 parquet 的 HTTP 目录 / 对象存储镜像（传参或设 env 覆盖）
 #
-# 韧性（bug 1228 / BUG-06，2026-12-28）：
+# 韧性（bug 1228 / BUG-06 / NEW-BUG-01，2026-12-28）：
 #   · 逐文件按 tools/data-sha256sums.txt 校验大小与 SHA-256，完整则跳过；
-#   · 半截文件自动 curl -C - 断点续传，超长损坏文件重下；
+#   · 一律下载到 <file>.part，仅大小与 SHA-256 全部通过后原子提交为 <file>，
+#     半成品与损坏内容永不落进目标路径；
+#   · 半截 .part 自动 curl -C - 断点续传；同大小/超长损坏删除 .part 全量重下；
 #   · curl 内置 --retry 5 + R 侧 3 轮重试，弱网中断后重跑恢复成本近零；
 #   · 官方 Zenodo 源严格校验哈希；自定义镜像仅把清单当提示，不误拒合法镜像。
 # ---------------------------------------------------------------------------
@@ -122,57 +124,106 @@ ok <- 0L
 
 for (f in files) {
   dest <- file.path(dest_dir, f)
+  part <- paste0(dest, ".part")
   url <- paste0(base, "/", f)
   want_hash <- if (f %in% names(expected_hash)) unname(expected_hash[[f]]) else NA_character_
   want_size <- if (f %in% names(expected_size)) unname(expected_size[[f]]) else NA_real_
   if (is.na(want_size)) want_size <- remote_size(url)
 
-  # ① 已完整（大小 + 哈希均匹配）→ 直接跳过
-  cur <- file_size(dest)
-  if (cur > 0 && (!is.na(want_size) && cur == want_size)) {
-    got_hash <- if (strict && !is.na(want_hash)) sha256_file(dest) else NA_character_
-    if (!strict || is.na(want_hash) || identical(got_hash, want_hash)) {
-      cat(sprintf("SKIP %s (%d bytes, 已完整)\n", f, cur))
-      ok <- ok + 1L
-      next
-    }
-    warning(sprintf("%s 大小一致但 SHA-256 不符，将重新下载", f))
+  hash_matches <- function(path) {
+    !strict || is.na(want_hash) ||
+      (file_size(path) > 0 && identical(sha256_file(path), want_hash))
   }
-  # ② 超长损坏文件 → 删除重下，避免 -C - 产生错误尾巴
-  if (cur > 0 && !is.na(want_size) && cur > want_size) {
-    message(sprintf("  %s 超出预期大小 (%d > %d)，删除重下", f, cur, want_size))
-    unlink(dest)
-    cur <- 0
+
+  # ① 目标已完整（大小 + 哈希均匹配）→ 直接跳过
+  cur <- file_size(dest)
+  if (cur > 0 && !is.na(want_size) && cur == want_size && hash_matches(dest)) {
+    cat(sprintf("SKIP %s (%d bytes, 已完整)\n", f, cur))
+    unlink(part)
+    ok <- ok + 1L
+    next
+  }
+
+  # ② 目标存在但不合格：半截文件转为 .part 复用已下字节，其余删除
+  if (cur > 0) {
+    if (is.na(want_size) || cur < want_size) {
+      if (file_size(part) == 0) file.rename(dest, part) else unlink(dest)
+    } else {
+      if (cur == want_size && strict && !is.na(want_hash) && !hash_matches(dest)) {
+        warning(sprintf("%s 大小一致但 SHA-256 不符（expect %s, got %s），删除损坏文件并完整重下",
+                        f, want_hash, sha256_file(dest)))
+      } else {
+        message(sprintf("  %s 本地文件不合格 (%d/%s bytes)，删除后重下",
+                        f, cur, if (is.na(want_size)) "?" else as.character(want_size)))
+      }
+      unlink(dest)
+    }
+  }
+
+  # ③ 清理不合格 .part：超长或同大小哈希不符一律删除，避免 -C - 空转
+  pcur <- file_size(part)
+  if (pcur > 0 && !is.na(want_size)) {
+    if (pcur > want_size) {
+      message(sprintf("  %s 临时文件超出预期大小 (%d > %d)，删除重下", f, pcur, want_size))
+      unlink(part)
+      pcur <- 0
+    } else if (pcur == want_size && !hash_matches(part)) {
+      warning(sprintf("%s 大小一致但 SHA-256 不符（expect %s, got %s），删除损坏临时文件并完整重下",
+                      f, want_hash, sha256_file(part)))
+      unlink(part)
+      pcur <- 0
+    }
   }
   cat(sprintf("Fetching %s ...\n", f))
 
   done <- FALSE
   for (attempt in seq_len(max_tries)) {
+    # -C - 仅在 .part 确为半截文件时启用；否则全量下载到 .part
+    resume <- has_curl && pcur > 0 && (!is.na(want_size) && pcur < want_size)
     if (has_curl) {
-      # -C - 断点续传；--retry 对抗瞬时抖动；-f/-L 失败不输出、跟随重定向
-      rc <- system2("curl", c("-fL", "--silent", "--show-error",
-                              "--retry", "5", "--retry-delay", "2", curl_retry_all,
-                              "--connect-timeout", "30", "--max-time", "1800",
-                              "-C", "-", "-o", dest, url))
+      curl_args <- c("-fL", "--silent", "--show-error",
+                     "--retry", "5", "--retry-delay", "2", curl_retry_all,
+                     "--connect-timeout", "30", "--max-time", "1800")
+      if (resume) curl_args <- c(curl_args, "-C", "-")
+      rc <- system2("curl", c(curl_args, "-o", part, url))
     } else {
       rc <- tryCatch({
         method <- if (capabilities("libcurl")) "libcurl" else "auto"
-        download.file(url, dest, mode = "wb", method = method, quiet = TRUE)
+        download.file(url, part, mode = "wb", method = method, quiet = TRUE)
         0L
       }, error = function(e) 1L)
     }
-    got <- file_size(dest)
+    got <- file_size(part)
     size_ok <- is.na(want_size) || got == want_size
-    hash_ok <- !strict || is.na(want_hash) ||
-               (got > 0 && identical(sha256_file(dest), want_hash))
-    if (rc == 0 && size_ok && hash_ok) { done <- TRUE; break }
+    hash_ok <- rc == 0 && hash_matches(part)
+    if (rc == 0 && size_ok && hash_ok) {
+      # 原子提交：校验通过前目标路径不出现半成品（Windows 下 rename 不覆盖，先 unlink）
+      unlink(dest)
+      if (!file.rename(part, dest)) {
+        stop(sprintf("提交失败：无法将 %s 重命名为 %s", part, dest), call. = FALSE)
+      }
+      done <- TRUE
+      break
+    }
+    # 归一化 .part 状态：同大小/超长哈希不符 → 删除全量重下；半截保留续传
+    if (!is.na(want_size) && got > want_size) {
+      unlink(part)
+      pcur <- 0
+    } else if (size_ok && !hash_ok) {
+      warning(sprintf("  %s 大小达标但 SHA-256 不符，删除损坏临时文件后完整重下", f))
+      unlink(part)
+      pcur <- 0
+    } else {
+      pcur <- got
+    }
     if (attempt < max_tries) {
-      message(sprintf("  第 %d 次未通过（rc=%d, %d/%s bytes），续传重试 %d/%d ...",
-                      attempt, rc, got, if (is.na(want_size)) "?" else as.character(want_size),
-                      attempt + 1L, max_tries))
+      message(sprintf("  第 %d 次未通过（rc=%d, %d/%s bytes），%s重试 %d/%d ...",
+                      attempt, rc, got,
+                      if (is.na(want_size)) "?" else as.character(want_size),
+                      if (pcur == 0) "全量" else "续传", attempt + 1L, max_tries))
     } else {
       stop(sprintf(
-        "拉取失败：%s（rc=%d，%d/%s bytes）。已重试 %d 次，可重跑本脚本断点续传。",
+        "拉取失败：%s（rc=%d，%d/%s bytes）。已重试 %d 次，可重跑本脚本继续恢复。",
         f, rc, got, if (is.na(want_size)) "?" else as.character(want_size), max_tries
       ), call. = FALSE)
     }

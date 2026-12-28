@@ -311,8 +311,8 @@ test_that("tf_filter 对字符向量返回 TRRUST 子集", {
   expect_gt(nrow(res), 0)
 })
 
-test_that("tf_filter 对非字符输入不报错（打印提示后返回 NULL）", {
-  expect_no_error(suppressMessages(tf_filter(1:3)))
+test_that("tf_filter 对非字符输入显式报错（OBS-02 参数校验契约）", {
+  expect_error(tf_filter(1:3), "The data must be character")
 })
 
 test_that("venn_result 返回列表且能取到交集结果", {

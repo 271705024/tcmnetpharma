@@ -89,7 +89,7 @@ go_cir <- function(
   } else if (is.data.frame(go.diff)) {
     go.diff <- go.diff %>% tidyr::drop_na()
   } else {
-    print("The data format must be S4 object or data frame.")
+    stop("The data format must be S4 object or data frame.", call. = FALSE)
   }
   go_enrich <- go.diff %>%
     dplyr::group_by(ONTOLOGY) %>%

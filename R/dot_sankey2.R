@@ -152,7 +152,7 @@ dot_sankey2 <- function(data,
       data_sankey$geneID %>% unique()
     ))
   } else {
-    (print('The dot.lable must be "Description" or "ID".'))
+    stop('The dot.lable must be "Description" or "ID".', call. = FALSE)
   }
 
   mycol <- cols4all::c4a("rainbow_wh_rd", length(unique(df$node)))

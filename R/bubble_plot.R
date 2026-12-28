@@ -52,7 +52,7 @@ bubble_plot <- function(data,
   } else if (is.data.frame(data)) {
     data <- data
   } else {
-    print("The data format must be S4 object or data frame.")
+    stop("The data format must be S4 object or data frame.", call. = FALSE)
   }
 
   kk.se <- subset(data, p.adjust <= padjust)

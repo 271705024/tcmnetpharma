@@ -77,7 +77,7 @@ dot_sankey <- function(data,
   } else if (is.data.frame(data)) {
     data <- data %>% tidyr::drop_na()
   } else {
-    print("The data format must be S4 object or data frame.")
+    stop("The data format must be S4 object or data frame.", call. = FALSE)
   }
   data_dot <- data %>%
     dplyr::slice(1:top) %>%
@@ -187,7 +187,7 @@ dot_sankey <- function(data,
       data_sankey$geneID %>% unique()
     ))
   } else {
-    (print('The dot.lable must be "Description" or "ID".'))
+    stop('The dot.lable must be "Description" or "ID".', call. = FALSE)
   }
 
   mycol <- cols4all::c4a("rainbow_wh_rd", length(unique(df$node)))

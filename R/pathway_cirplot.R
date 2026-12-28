@@ -60,7 +60,7 @@ pathway_cirplot <- function(data,
   } else if (is.data.frame(data)) {
     data <- data %>% tidyr::drop_na()
   } else {
-    print("The data format must be S4 object or data frame.")
+    stop("The data format must be S4 object or data frame.", call. = FALSE)
   }
   if (all(c("ID", "Description", "geneID") %in% colnames(data))) {
     df <- separate_rows(data[1:top, ], geneID, sep = "/") %>%
@@ -90,7 +90,7 @@ pathway_cirplot <- function(data,
       pathway_col <- colorRampPalette(cols)(length(unique(df$Description)))
       names(pathway_col) <- unique(df$Description)
     } else {
-      print("The label.name is ID' or 'Description'. ")
+      stop("The label.name is ID' or 'Description'. ", call. = FALSE)
     }
   } else {
     df <- separate_rows(data[1:top, ], 2, sep = "/")
