@@ -12,12 +12,12 @@
 # 支持 SHA-256 校验、完整跳过与断点续传；弱网重跑即可恢复
 Rscript tools/fetch-data.R
 R CMD build .
-R CMD INSTALL tcmnetpharma_0.2.1.tar.gz
+R CMD INSTALL tcmnetpharma_0.2.2.tar.gz
 ```
 
 ```r
 # 上面 bash 块已完成安装；若要在 R 会话内单独安装，用下面这行
-install.packages("tcmnetpharma_0.2.1.tar.gz", repos = NULL, type = "source")
+install.packages("tcmnetpharma_0.2.2.tar.gz", repos = NULL, type = "source")
 library(tcmnetpharma)
 ```
 

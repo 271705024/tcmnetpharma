@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="7tS6geDPqrtVOtBBpgvJtj">
+<head data-page-node-id="W8jV470IXflDXmCg5p42DL">
+  <meta charset="utf-8" data-page-node-id="S38T0DM3cQRT5NAUe29Cy3">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="v4y0uYzi9qfrb3EPAHzq0l">
+  <title>tcmnetpharma 中药网络药理学分析</title>
+  <link rel="stylesheet" href="css/style.css" data-page-node-id="XCXi7Rl4rX6CDpU4X6Amkp">
+</head>
+<body data-page-node-id="VXYj0EpwxkqjV8M3kVmT1V">
+  <!-- 顶部导航 -->
+  <header class="topbar" data-page-node-id="uG1EZA9dophKTixQfKL2eo">
+    <div class="brand" data-page-node-id="v4igTgtXThvsjgPrUbwULE">tcmnetpharma <span class="sub" data-page-node-id="4PLo8zjmEZNAr8UDYpBBKG">中药网络药理学分析</span></div>
+    <nav class="nav" id="nav" aria-label="主导航" data-page-node-id="6wKeUZHejcIiD7Ei60tQCb">
+      <button class="nav-btn active" type="button" data-page="query" aria-current="page" data-page-node-id="Q1bx8Eo6Bi8E8y2Dd2kZRC">查询<span class="nav-sub">拿数据</span></button>
+      <button class="nav-btn" type="button" data-page="intersect">交集<span class="nav-sub">药 ∩ 病</span></button>
+      <button class="nav-btn" type="button" data-page="enrich" data-page-node-id="enR1ch2G6Mk46vq9DR8uZIQ">富集<span class="nav-sub">功能与通路</span></button>
+      <button class="nav-btn" type="button" data-page="topo" data-page-node-id="topoNavBtn">拓扑<span class="nav-sub">核心与模块</span></button>
+      <button class="nav-btn" type="button" data-page="plot" data-page-node-id="iGEhHhT08Xtjrxj8zieu0Q">绘图<span class="nav-sub">出图</span></button>
+      <button class="nav-btn" type="button" data-page="result" data-page-node-id="wJjSVjH0lUwrTar7bQdKv7">结果<span class="nav-sub">本次产出</span></button>
+      <button class="nav-btn" type="button" data-page="about" data-page-node-id="7kfTbt2FjshUkRUCNp55HB">关于<span class="nav-sub">许可与引用</span></button>
+    </nav>
+  </header>
+
+  <!-- 加载遮罩：由 RDesk 原生提供（www/rdesk.js，自带进度条 + Cancel，z-index 9999）。
+       本应用不再自建遮罩 —— 旧的自建遮罩 z-index 只有 1000，被原生遮罩完全盖住，
+       纯冗余且会误导「进度/取消」排查（见 logs/operations-2026-09-28.md）。 -->
+
+  <!-- 主内容区 -->
+  <main class="content" data-page-node-id="VmZS0Nn5U8jG5ddSHkbwId">
+
+    <!-- ============ 查询页 ============ -->
+    <section class="page" id="page-query" data-page-node-id="Hi7NLvVDxINJnqbHySdrFq">
+      <div class="panel" data-page-node-id="lr2GoCEVeXMwfaWzGipv2U">
+        <p class="eyebrow">01 / 07 · QUERY</p>
+        <p class="lede">输一个药名或基因，拿到成分和靶点表。</p>
+        <h2 data-page-node-id="wJOKy2CI1I9kSJyK4eM67Y">数据查询</h2>
+        <div class="form-grid" data-page-node-id="VhHHelxDmfZMPmb03P109p">
+          <div class="field" data-page-node-id="pd11WkYdmQil3fiRGYqNpQ">
+            <label for="query-mode" data-page-node-id="eiNk6cKkfCYAEutGp3Lr8Y">入口类型</label>
+            <select id="query-mode" data-page-node-id="SM2p6ygl6WDad3BKywnFAS">
+              <option value="herb_target" data-page-node-id="QplCN7IAPOyTPZoDDipSjM">药 → 成分靶点</option>
+              <option value="molecule_serch" data-page-node-id="8rGAXyDWiZOfrVXyaTtSGE">成分 → 关联</option>
+              <option value="target_serch" data-page-node-id="jMfAGWfEFjobwE8jKFHMpV">靶点 → 关联</option>
+              <option value="target_herb" data-page-node-id="P057YpwAoZHvPpX6ILE0yE">靶点 → 反查药</option>
+              <option value="disease_target" data-page-node-id="TcMnD1sE9K3bXq2Lp0rWz7">疾病 → 靶点</option>
+            </select>
+          </div>
+          <div class="field" data-page-node-id="izuN6BtPiyv73EJBM9MGFh">
+            <label for="query-keyword" data-page-node-id="B2q03JD4025AfFaNQlM6n4">关键词（支持多个，用逗号分隔）</label>
+            <input type="text" id="query-keyword" placeholder="例如：麻黄 或 PTGS2" data-page-node-id="kePpM7KA1WPs4i4OXXwW0X">
+          </div>
+          <div class="field" id="field-type" data-page-node-id="RgAiFeDhBgjXrxuKparng5">
+            <label for="query-type" data-page-node-id="GekhATrffBH3V9Zs1evhVA">名称类型</label>
+            <select id="query-type" data-page-node-id="7CFvORWic99NtTvKsYsyp8">
+              <option value="Herb_cn_name" data-page-node-id="DDOhTdRNy9bjRN7SKNeDHp">中文名</option>
+              <option value="Herb_name_pin_yin" data-page-node-id="08IJomEcWGLVEI2SkENoxb">拼音</option>
+            </select>
+          </div>
+          <div class="field" id="field-ob" data-page-node-id="hlckf9ACgtzHr5XAr8ehWA" style="grid-column: 1 / 2;">
+            <label for="query-ob" data-page-node-id="wxqrDXBRfB7fPLOWtrKyl7">OB 阈值：<span id="ob-val" class="range-val" data-page-node-id="4jPzksEfSYukRVpRncPrTO">30</span>%</label>
+            <input type="range" id="query-ob" min="0" max="100" value="30" step="1" data-page-node-id="K0uEatKYnDUwG9VqlOF9gr">
+          </div>
+          <div class="field" id="field-dl" data-page-node-id="VOXsjOyVHDPx3NZ7F8QcPB" style="grid-column: 2 / 3;">
+            <label for="query-dl" data-page-node-id="p7gLnoqCTdTBPjryH744KQ">DL 阈值：<span id="dl-val" class="range-val" data-page-node-id="rAJ2Ug8v7yLAtNiTn6zHnD">0.18</span></label>
+            <input type="range" id="query-dl" min="0" max="1" value="0.18" step="0.01" data-page-node-id="jRvxPCjqv5CS6aRHBbH6z1">
+          </div>
+          <div class="field hidden" id="field-disease-type" data-page-node-id="DiSeAsE7yPq2LxK3mN0vW8">
+            <label for="query-disease-type" data-page-node-id="d1sE4tYp3LqK9mN2vW8z0">疾病 ID 类型</label>
+            <select id="query-disease-type" data-page-node-id="qD1sE4tYp3LqK9mN2vW8">
+              <option value="disease_name">疾病名</option>
+              <option value="mesh_id">MeSH ID</option>
+              <option value="umls_id">UMLS ID</option>
+              <option value="disease_id">SymMap ID</option>
+            </select>
+          </div>
+          <div class="field hidden" id="field-min-score" data-page-node-id="MnSc0rE7yPq2LxK3mN1vW9">
+            <label for="query-min-score" data-page-node-id="m1nSc0rE7yPq2LxK3mN2v">关联强度阈值：<span id="min-score-val" class="range-val" data-page-node-id="m1nSc0r3vLxK3mN2vW">0</span></label>
+            <input type="range" id="query-min-score" min="0" max="1" value="0" step="0.01" data-page-node-id="m1nSc0r3vLxK3mN2vW9">
+          </div>
+        </div>
+        <div class="actions" data-page-node-id="u7HAzJYbDBlhhroiiIG86z">
+          <button id="btn-query" class="btn primary" data-page-node-id="nNG0c57sKT1WX4aGabuoz5">执行查询</button>
+          <button id="btn-query-export" class="btn" disabled data-page-node-id="4cmY7mFTEfgP9o1LgHTvaE">导出 CSV</button>
+        </div>
+        <p class="next-step">下一步 → 交集：把药靶点和病靶点对起来。</p>
+      </div>
+
+      <div class="panel" data-page-node-id="wOvtcgdiNHacI7TgLAXZEk">
+        <h2 data-page-node-id="AcaHnctKBt2VzxjsWTyYc1">查询结果 <span id="query-count" class="badge" data-page-node-id="Yc7XUGNDjBpzAnaNLp1JB9"></span></h2>
+        <div class="table-wrap" data-page-node-id="wffHBDr6CfMtkIQv9MvPvk" tabindex="0" role="region" aria-label="数据表（可滚动查看）">
+          <table id="query-table" class="data-table" data-page-node-id="C7DaBAhlWSwIkrnV73eqMi">
+            <thead data-page-node-id="ZNlD6pmJX77Aaow3QyVi1W"></thead>
+            <tbody data-page-node-id="8vDLaQnTNm39OjNUrxlt5W"></tbody>
+          </table>
+        </div>
+        <p id="query-status" class="status-line hidden" role="status" aria-live="polite" data-page-node-id="aKNFSvccHyrMlpaECPdK1F"></p>
+      </div>
+    </section>
+
+    <!-- ============ 绘图页 ============ -->
+    <section class="page hidden" id="page-plot" data-page-node-id="Z7Vh1pN6Mk46vq9DR8uZIQ">
+      <div class="panel" data-page-node-id="kBwMM8VGlJmHV8Ri92DF6m">
+        <p class="eyebrow">05 / 07 · PLOT</p>
+        <p class="lede">选图型、调外观、出图并导出。先选「数据来源」再选「图型」—— 图型会被来源过滤。</p>
+        <h2 data-page-node-id="SA84xUblRnWQI97DVtnjpo">绘图</h2>
+        <div class="form-grid" data-page-node-id="uMJYRJOryeDocsKsOug2ZY">
+          <div class="sec">01　画什么</div>
+          <div class="field">
+            <label for="plot-source">数据来源</label>
+            <select id="plot-source">
+              <option value="sample">内置示例数据（推荐，契约必然成立）</option>
+            </select>
+          </div>
+          <div class="field" data-page-node-id="AvOlv1Tmocy8OKTezGMtVf">
+            <label for="plot-type" data-page-node-id="CwzXFDKzSkgqlRBWqLeAyD">图型</label>
+            <select id="plot-type" data-page-node-id="EuQiG2QEW81wy4IT5q3EDS">
+              <option value="tcm_net" data-page-node-id="V7qmGyY44Qh9qCbFaUVpJg">网络图（药-成分-靶点）</option>
+              <option value="ppi_plot">PPI 蛋白互作网络</option>
+              <option value="degree_plot">度分布（找核心节点）</option>
+              <option value="tcm_sankey">桑基图（多层级流向）</option>
+              <option value="tf_cirplot">TF–靶点环形图</option>
+              <option value="cir_plot">富集环形图（GO / 通路）</option>
+              <option value="go_barplot">富集柱状图（GO / KEGG / 通路）</option>
+              <option value="go_dotplot">富集气泡图（GO / KEGG / 通路）</option>
+              <option value="pathway_ccplot">通路弦图（Reactome / WikiPathways）</option>
+              <option value="venn_plot" data-page-node-id="Gp5mb3TEGkDFeZne7mze3x">韦恩图</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="sec">02　怎么画</div>
+            <label for="plot-style">出图风格<span class="muted">（按图型自动匹配可选项）</span></label>
+            <select id="plot-style">
+              <option value="cytoscape" selected>网络风 · 接近 Cytoscape</option>
+              <option value="journal">期刊风 · 白底无网格</option>
+              <option value="presentation">演示风 · 大字号全图例</option>
+              <option value="default">原始默认</option>
+            </select>
+            <p class="muted" id="plot-style-hint" style="margin:2px 0 8px"></p>
+            <p class="muted" style="margin:2px 0 8px">
+              选项随「图表类型」变化：网络图有 Cytoscape/模块/核心 30 等风格，
+              柱状图、度分布、桑基图提供期刊风与演示风。风格只改外观，不改数据与统计。
+            </p>
+
+            <label for="plot-palette">配色体系<span class="muted">（色值取自期刊色板 / 色盲友好 / ColorBrewer）</span></label>
+            <select id="plot-palette">
+              <option value="">默认配色（不改颜色）</option>
+            </select>
+            <p class="muted" id="plot-palette-hint" style="margin:2px 0 8px"></p>
+            <p class="muted" style="margin:2px 0 8px">
+              期刊色板取自 ggsci 收录的 NPG / AAAS / Lancet / JAMA / NEJM / JCO；
+              「色盲友好 Okabe-Ito」为 Okabe &amp; Ito 2008 色彩通用设计；
+              连续与发散色板取自 ColorBrewer 2.0。配色只改颜色，不改数据。
+            </p>
+
+            <label for="plot-dpi">出图清晰度</label>
+            <select id="plot-dpi">
+              <option value="96">标准 96 dpi（屏幕预览）</option>
+              <option value="150" selected>高清 150 dpi（文档 / 报告）</option>
+              <option value="300">印刷 300 dpi（论文投稿）</option>
+            </select>
+            <p class="muted" style="margin:2px 0 8px">300 dpi 按 9 英寸出图约 2700×2700 像素，文件较大、渲染稍慢。</p>
+
+          </div>
+          <div class="subsec">这张图特有的参数</div>
+          <div class="field" id="plot-field-top" data-page-node-id="eOS4Df2nB4S2jgMZUC3NTO">
+            <label for="plot-top" data-page-node-id="YWHaQeunUJsPYIuCoHFTy2">显示条数（top）</label>
+            <input type="number" id="plot-top" value="10" min="1" max="100" data-page-node-id="yHHEU93IFUYsFJmw85MRoT">
+          </div>
+          <div class="field" id="plot-field-sortby" data-page-node-id="V3GbZ2ohs0h6ZlmUbGlZM3">
+            <label for="plot-sortby" data-page-node-id="DQSsjivIGflNn4mU2dHyxm">排序依据</label>
+            <select id="plot-sortby" data-page-node-id="qPBlcohcLiyTznoEmtoo37">
+              <option value="count" data-page-node-id="NikAiyzPwHQTNVtWAFqC46">按计数</option>
+              <option value="p.adjust" data-page-node-id="HPiW25oA2gswBtwDNxj0g7">按 p.adjust</option>
+            </select>
+          </div>
+          <div class="field" id="plot-field-layout" data-page-node-id="8dw79VCiZuW9LhrFbIncSl">
+            <label for="plot-layout" data-page-node-id="NKoMayf7ZYfnHxv3BSNaIj">网络布局</label>
+            <select id="plot-layout" data-page-node-id="SuFkNGaZ2TJtFZQw0jBl9O">
+              <option value="kk" data-page-node-id="rzo1OHEUyXZo1QYdgTz4zc">KK</option>
+              <option value="fr" data-page-node-id="GfMRLBnsFXMeh7p2cC8MQb">FR</option>
+              <option value="circle" data-page-node-id="QEHieRF2FOmDG2g7NIJlTF">圆形</option>
+            </select>
+          </div>
+          <div class="field" id="plot-field-color" data-page-node-id="8SPCVkto67bLWKFRughtQ7">
+            <label for="plot-color" data-page-node-id="0pEMw8ZCsrNNYttSP7ABIe">配色</label>
+            <select id="plot-color" data-page-node-id="SWVVDcCINeOjBkBnLWQ8I3">
+              <option value="RdBu" data-page-node-id="vzSS84H8CecOI4rxPzZDOA">RdBu</option>
+              <option value="Spectral" data-page-node-id="3oypooDodVAOWGfDrGKjMr">Spectral</option>
+              <option value="Set1" data-page-node-id="qCiNd0EqGOQZ2BXLJnoMjo">Set1</option>
+              <option value="Paired" data-page-node-id="cBayGarCAdYqfZc8j5kR3P">Paired</option>
+            </select>
+          </div>
+          <div class="field" id="plot-field-venn-type" data-page-node-id="lmHGZQ30kmEABITw9S2vU0">
+            <label for="plot-venn-type" data-page-node-id="WsXREBYTvmRIyupNjHlwP4">韦恩图类型</label>
+            <select id="plot-venn-type" data-page-node-id="haFaoWEv6qzcXIuw9jaVF2">
+              <option value="1" data-page-node-id="pINwtOj1BcuhqosSg7JHn9">韦恩图（2-4 组）</option>
+              <option value="2" data-page-node-id="fNBlhlbfnMgbVEtbcBJ5wH">UpSet（≥4 组）</option>
+            </select>
+          </div>
+
+          <!-- 网络筛选参数区（2026-10-23 P2）：网络类图共用，画前预检据此裁剪 -->
+          <div class="field" id="plot-field-netparams" style="display:none;">
+            <label for="plot-net-maxnodes">节点上限<span class="muted">（超限按度数保留核心节点）</span></label>
+            <input type="number" id="plot-net-maxnodes" value="150" min="10" max="2000">
+            <label for="plot-net-mindegree">度数阈值<span class="muted">（低于此度的孤立节点先剔除）</span></label>
+            <input type="number" id="plot-net-mindegree" value="1" min="0" max="20">
+            <label for="plot-net-keep">保留模式</label>
+            <select id="plot-net-keep">
+              <option value="top_degree" selected>核心节点（度数最高）</option>
+              <option value="ego">核心 + 一跳邻居（更密子网）</option>
+            </select>
+            <p class="muted" id="plot-net-precheck" style="margin:4px 0 6px"></p>
+            <div class="actions" id="plot-net-confirm" style="display:none;">
+              <button id="btn-net-confirm-continue" class="btn primary">继续出图</button>
+              <button id="btn-net-confirm-adjust" class="btn">调整筛选</button>
+            </div>
+          </div>
+
+          <!-- 桑基图参数（2026-10-24）：列选择 + 节点总数滑条 + 预设档位 -->
+          <div class="field" id="plot-field-sankeyparams" style="display:none;">
+            <label>桑基三层<span class="muted">（默认按语义自动取 药材 → 成分 → 靶点）</span></label>
+            <div class="preset-row" id="plot-sankey-cols" style="margin:0 0 4px">
+              <select id="plot-sankey-col1" style="flex:1 1 0"></select>
+              <select id="plot-sankey-col2" style="flex:1 1 0"></select>
+              <select id="plot-sankey-col3" style="flex:1 1 0"></select>
+            </div>
+            <button class="btn tiny" id="btn-sankey-cols-auto">按语义自动选</button>
+            <label for="plot-sankey-maxnodes">节点总数<span class="muted">（超出自动收紧每层条目数）</span></label>
+            <input type="range" id="plot-sankey-maxnodes" min="20" max="200" step="10" value="60">
+            <span id="plot-sankey-maxnodes-val" class="range-val">60</span>
+            <div class="preset-row" id="plot-sankey-presets" style="margin:4px 0 2px">
+              <button class="btn tiny" data-sankey-level="40">稀疏（40 节点）</button>
+              <button class="btn tiny" data-sankey-level="60">标准（60 节点）</button>
+              <button class="btn tiny" data-sankey-level="100">中等（100 节点）</button>
+              <button class="btn tiny" data-sankey-level="150">密集（150 节点）</button>
+            </div>
+            <p class="muted" style="margin:2px 0 6px">节点越多图越密、越易重叠；默认 60 平衡可读性与信息量。图型会自动按语义取 3 列，避免把 MOL 编号等中间列误当层级。</p>
+          </div>
+
+          <!-- 通路弦图参数（2026-10-24）：通路条数 top 预设 + 基因标签档位 -->
+          <div class="field" id="plot-field-ccplot" style="display:none;">
+            <label>通路条数<span class="muted">（按 p.adjust 升序取前 N 条）</span></label>
+            <div class="preset-row" id="plot-ccplot-top" style="margin:0 0 4px">
+              <button class="btn tiny" data-ccplot-top="5">前 5 条</button>
+              <button class="btn tiny" data-ccplot-top="10">前 10 条</button>
+              <button class="btn tiny" data-ccplot-top="15">前 15 条</button>
+              <button class="btn tiny" data-ccplot-top="20">前 20 条</button>
+            </div>
+            <label for="plot-ccplot-maxlabels">基因标签数<span class="muted">（按度数只标 top N 个基因，其余只画点）</span></label>
+            <input type="range" id="plot-ccplot-maxlabels" min="10" max="120" step="10" value="40">
+            <span id="plot-ccplot-maxlabels-val" class="range-val">40</span>
+            <div class="preset-row" id="plot-ccplot-labels" style="margin:4px 0 2px">
+              <button class="btn tiny" data-ccplot-labels="20">少标签（20）</button>
+              <button class="btn tiny" data-ccplot-labels="40">标准（40）</button>
+              <button class="btn tiny" data-ccplot-labels="80">多标签（80）</button>
+              <button class="btn tiny" data-ccplot-labels="120">全部（120）</button>
+            </div>
+            <p class="muted" style="margin:2px 0 6px">弦图最外圈是基因节点，全量标注会互相重叠。按「基因出现在多少条通路」只标注 top N 个，标签越多字号越小。</p>
+          </div>
+        </div>
+        <p id="plot-hint" class="muted" data-page-node-id="GhBHyspYqTNkvx2y8jWc6L"></p>
+        <p id="plot-status" class="status-line hidden" role="status" aria-live="polite"></p>
+        <p class="next-step">下一步 → 导出 PNG，或到『结果』页（页签 06）看这次会话的全部产出。</p>
+        <div class="actions" data-page-node-id="aMmVeASCzwhbsHQgayPBEv">
+          <button id="btn-plot" class="btn primary" data-page-node-id="dv32YckDVW8QjpUOTtLtMy">生成图</button>
+          <button id="btn-plot-export" class="btn" disabled data-page-node-id="T327CkrA72JsFHFe3cjsyg">导出 PNG</button>
+          <button id="btn-plot-html" class="btn" disabled title="需先选择含 node1、node2 的结果数据集">导出交互式 HTML</button>
+          <button id="btn-plot-make-ppi" class="btn" disabled title="需先选择含 node1、node2 的结果数据集">从当前数据生成 PPI 子网</button>
+          <span class="why" id="plot-disabled-why">提示：导出交互式 HTML / 生成 PPI 子网需含 node1、node2 的结果数据集</span>
+        </div>
+      </div>
+
+      <div class="panel" data-page-node-id="eTYFjjJKCEBa6tvEuMOaef">
+        <h2 data-page-node-id="UqzCD9Rl7ZpFU1P3S5L29i">图预览</h2>
+        <div class="plot-stage" data-page-node-id="NBDcXNFr1CjqbwA7zLFn9k">
+          <img id="plot-img" class="plot-img" alt="绘图结果" style="display:none;" data-page-node-id="EEl4Qwo7DYuCeWhJwDoPDE">
+          <p id="plot-empty" class="muted" data-page-node-id="hF5H3SGevKDV1HHmeFvBjz">尚未生成图。</p>
+        </div>
+        <p class="plot-caption hidden" id="plot-caption"></p>
+        <p id="plot-error" class="error hidden" data-page-node-id="iARiFxJr9fy6V7JwBhwVqx"></p>
+      </div>
+    </section>
+
+    <!-- ============ 交集靶点页 ============ -->
+    <!-- 位置说明：放在「查询」之后、「富集」之前 —— 因为它是网络药理学主线
+         的第一步（药靶 ∩ 病靶），其输出正是富集/PPI/拓扑的输入。
+         做成独立页而不是塞进查询页：查询是**单实体**模型（一个输入框决定
+         匹配字段），交集是**双实体**（药 + 病），塞进去会把取值与提示逻辑搞乱。 -->
+    <section class="page hidden" id="page-intersect">
+      <div class="panel">
+        <p class="eyebrow">02 / 07 · INTERSECT</p>
+        <h2>药物 × 疾病 交集靶点</h2>
+        <p class="lede">传统网络药理学的第一步：取「药物靶点」与「疾病靶点」的交集，结果可直接送去富集 / 拓扑。</p>
+        <div class="form-grid">
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="isect-herb">药材（每行一个，可多味）</label>
+            <textarea id="isect-herb" rows="3" placeholder="麻黄&#10;桂枝"></textarea>
+          </div>
+          <div class="field">
+            <label for="isect-herb-type">药材标识</label>
+            <select id="isect-herb-type">
+              <option value="Herb_cn_name">中文名</option>
+              <option value="Herb_name_pin_yin">拼音</option>
+            </select>
+            <p class="muted" style="margin:2px 0 0">选「中文名」上方填「麻黄」；选「拼音」则填「mahuang」</p>
+          </div>
+          <div class="field">
+            <label for="isect-disease">疾病名</label>
+            <input type="text" id="isect-disease" placeholder="Asthma">
+          </div>
+          <div class="field">
+            <label for="isect-match">疾病匹配</label>
+            <select id="isect-match">
+              <option value="exact">精确匹配（推荐）</option>
+              <option value="contains">包含匹配（模糊）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="isect-ob">OB 下限（%）</label>
+            <input type="number" id="isect-ob" value="30" min="0" max="100" step="1">
+          </div>
+          <div class="field">
+            <label for="isect-dl">DL 下限</label>
+            <input type="number" id="isect-dl" value="0.18" min="0" max="1" step="0.01">
+          </div>
+          <div class="field">
+            <label for="isect-minscore">疾病关联分下限（0–1）</label>
+            <input type="number" id="isect-minscore" value="0" min="0" max="1" step="0.05">
+          </div>
+        </div>
+        <div class="actions">
+          <button id="btn-intersect" class="btn primary">计算交集</button>
+          <button id="btn-intersect-export" class="btn" disabled title="先计算交集后可导出 CSV">导出 CSV</button>
+          <button id="btn-intersect-to-enrich" class="btn" disabled title="先计算交集后可送入富集">把交集靶点送去富集</button>
+          <button id="btn-intersect-venn" class="btn" disabled title="先计算交集后可画韦恩图">画韦恩图（药物 vs 疾病）</button>
+          <button id="btn-intersect-ppi" class="btn" disabled title="先计算交集后可生成 PPI 子网">生成 PPI 子网</button>
+        </div>
+        <p class="muted">疾病靶点来自 Open Targets（人类），故交集为人类基因 symbol；小鼠数据不适用。约 3 秒返回。</p>
+        <p id="intersect-status" class="status-line hidden" role="status" aria-live="polite"></p>
+        <p class="next-step">下一步 → 富集：把交集靶点填进基因列表。</p>
+      </div>
+
+      <div class="panel">
+        <h2>交集结果 <span id="intersect-count" class="badge"></span></h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="数据表（可滚动查看）">
+          <table id="intersect-table" class="data-table">
+            <thead><tr><th>target_symbol</th><th>herb</th><th>n_molecule</th><th>disease_score</th><th>evidence_count</th><th>n_ot_disease</th><th>target_entrez</th><th>target_ensembl</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p id="intersect-empty" class="muted">尚未计算。</p>
+      </div>
+    </section>
+
+    <!-- ============ 富集页 ============ -->
+    <section class="page hidden" id="page-enrich" data-page-node-id="enR1ch2G6Mk46vq9DR8uZIQ">
+      <div class="panel" data-page-node-id="enP1f0G6Mk46vq9DR8uZa">
+        <p class="eyebrow">03 / 07 · ENRICH</p>
+        <p class="lede">这些靶点集中在哪些功能与通路。</p>
+        <h2 data-page-node-id="enH2f0G6Mk46vq9DR8uZb">功能富集分析</h2>
+        <div class="form-grid" data-page-node-id="enF3g0G6Mk46vq9DR8uZc">
+          <div class="field" style="grid-column: 1 / -1;" data-page-node-id="enD4h0G6Mk46vq9DR8uZd">
+            <label for="enrich-genes" data-page-node-id="enL5i0G6Mk46vq9DR8uZe">基因列表（每行一个，SYMBOL）</label>
+            <textarea id="enrich-genes" rows="4" placeholder="TP53&#10;BRCA1&#10;EGFR&#10;KRAS" data-page-node-id="enT6j0G6Mk46vq9DR8uZf"></textarea>
+          </div>
+          <div class="field" data-page-node-id="enB7k0G6Mk46vq9DR8uZg">
+            <button id="btn-enrich-from-query" class="btn" data-page-node-id="enC8l0G6Mk46vq9DR8uZh">用上次查询结果基因</button>
+          </div>
+          <div class="field" data-page-node-id="enS9m0G6Mk46vq9DR8uZi">
+            <label for="enrich-species" data-page-node-id="enS0n0G6Mk46vq9DR8uZj">物种</label>
+            <select id="enrich-species" data-page-node-id="enS1o0G6Mk46vq9DR8uZk">
+              <option value="human" data-page-node-id="enH2p0G6Mk46vq9DR8uZl">人 (human)</option>
+              <option value="mouse" data-page-node-id="enM3q0G6Mk46vq9DR8uZm">小鼠 (mouse)</option>
+            </select>
+          </div>
+          <div class="field" data-page-node-id="enO4r0G6Mk46vq9DR8uZn">
+            <label data-page-node-id="enO5s0G6Mk46vq9DR8uZo">富集来源</label>
+            <div class="checkbox-row" data-page-node-id="enC6t0G6Mk46vq9DR8uZp">
+              <label><input type="checkbox" id="enrich-ont-go" checked data-page-node-id="enG7u0G6Mk46vq9DR8uZq"> GO</label>
+              <label><input type="checkbox" id="enrich-ont-reactome" checked data-page-node-id="enR8v0G6Mk46vq9DR8uZr"> Reactome</label>
+              <label><input type="checkbox" id="enrich-ont-wikipathways" checked data-page-node-id="enW9w0G6Mk46vq9DR8uZs"> WikiPathways</label>
+              <label><input type="checkbox" id="enrich-ont-kegg"> KEGG<span class="badge-ont" title="需联网获取 KEGG 通路数据">需联网</span></label>
+            </div>
+          </div>
+          <div class="field" data-page-node-id="enP0x0G6Mk46vq9DR8uZt">
+            <p class="muted" id="enrich-kegg-note" style="margin:2px 0 8px;line-height:1.5">
+              <strong>KEGG 需联网</strong>：KEGG 数据不能随软件分发（版权原因），勾选后从
+              rest.kegg.jp 一次性获取（约 2–3 MB）。<strong>首次较慢</strong>——本机网络实测
+              可能需 <strong>10–25 分钟</strong>；成功后本地缓存 30 天，之后再跑是秒级。
+              若网络不通，请改用上面三个离线来源（GO / Reactome / WikiPathways）。
+            </p>
+            <label for="enrich-pvalue" data-page-node-id="enP1y0G6Mk46vq9DR8uZu">p 值阈值：<span id="enrich-pval-val" class="range-val" data-page-node-id="enP2z0G6Mk46vq9DR8uZv">0.05</span></label>
+            <input type="number" id="enrich-pvalue" value="0.05" min="0.001" max="1" step="0.001" data-page-node-id="enP3a0G6Mk46vq9DR8uZw">
+          </div>
+        </div>
+        <div class="actions" data-page-node-id="enA4b0G6Mk46vq9DR8uZx">
+          <button id="btn-enrich" class="btn primary" data-page-node-id="enB5c0G6Mk46vq9DR8uZy">运行富集</button>
+          <button id="btn-enrich-export" class="btn" disabled data-page-node-id="enE6d0G6Mk46vq9DR8uZz">导出 CSV</button>
+        </div>
+        <p class="muted">约 20 秒左右（与基因数几乎无关：主要开销是加载基因集）· 建议可用内存 ≥ 4 GB。运行中请勿关闭窗口。</p>
+        <p id="enrich-status" class="status-line hidden" role="status" aria-live="polite" data-page-node-id="enS7e0G6Mk46vq9DR8uZaa"></p>
+        <p class="next-step">下一步 → 绘图：选一个来源出富集柱状图，或直接导出 CSV。</p>
+      </div>
+
+      <div class="panel" data-page-node-id="enP8f0G6Mk46vq9DR8uZab">
+        <h2 data-page-node-id="enH9g0G6Mk46vq9DR8uZac">富集结果 <span id="enrich-count" class="badge" data-page-node-id="enC0h0G6Mk46vq9DR8uZad"></span></h2>
+        <div class="table-wrap" data-page-node-id="enT1i0G6Mk46vq9DR8uZae" tabindex="0" role="region" aria-label="数据表（可滚动查看）">
+          <table id="enrich-table" class="data-table" data-page-node-id="enTb0G6Mk46vq9DR8uZaf">
+            <thead data-page-node-id="enTc0G6Mk46vq9DR8uZag"></thead>
+            <tbody data-page-node-id="enTd0G6Mk46vq9DR8uZah"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel" data-page-node-id="enP2j0G6Mk46vq9DR8uZai">
+        <h2 data-page-node-id="enH3k0G6Mk46vq9DR8uZaj">富集可视化</h2>
+        <p class="muted" id="enrich-plot-summary" style="margin:2px 0 8px;line-height:1.5">
+          运行富集后，这里会按实际产出的来源列出可跳转的图型。点击即跳转到「绘图」页并自动出图。
+        </p>
+        <div class="field" data-page-node-id="enF0s0G6Mk46vq9DR8uZstyle">
+          <label for="enrich-plot-source" data-page-node-id="enL1t0G6Mk46vq9DR8uZsrc">富集来源<span class="muted">（按来源分开出图，不同来源互不混叠）</span></label>
+          <select id="enrich-plot-source" data-page-node-id="enS3v0G6Mk46vq9DR8uZsrc">
+            <option value="">— 运行富集后选择 —</option>
+          </select>
+          <label for="enrich-plot-style" style="margin-top:8px" data-page-node-id="enL1t0G6Mk46vq9DR8uZstyle">出图风格<span class="muted">（文献常用形制；不适用的会被自动忽略）</span></label>
+          <select id="enrich-plot-style" data-page-node-id="enS2u0G6Mk46vq9DR8uZstyle">
+            <option value="classic" selected>文献横条 · 基因数 + 本体配色（柱状图首选）</option>
+            <option value="grouped">三合一分面 · BP / CC / MF 各一色（不按 p 值上色）</option>
+            <option value="significance">显著性排序 · 横轴 −log10(p) + 本体三色</option>
+            <option value="genratio">文献气泡 · 横轴 GeneRatio</option>
+            <option value="journal">期刊风 · 白底无网格</option>
+            <option value="presentation">演示风 · 大字号</option>
+            <option value="default">原始默认</option>
+          </select>
+          <label for="enrich-plot-palette" style="margin-top:8px">配色体系<span class="muted">（色值取自期刊色板 / 色盲友好 / ColorBrewer）</span></label>
+          <select id="enrich-plot-palette">
+            <option value="">默认配色（不改颜色）</option>
+          </select>
+          <p class="muted" id="enrich-plot-palette-hint" style="margin:2px 0 0"></p>
+        </div>
+        <div class="actions" id="enrich-plot-buttons" data-page-node-id="enA4l0G6Mk46vq9DR8uZak">
+          <button class="btn" data-enrich-jump="go_barplot">富集柱状图</button>
+          <button class="btn" data-enrich-jump="go_dotplot">富集气泡图</button>
+          <button class="btn" data-enrich-jump="cir_plot">富集环形图</button>
+          <button class="btn" data-enrich-jump="pathway_ccplot">通路弦图</button>
+        </div>
+        <p class="stage-note" id="enrich-plot-note">图在「绘图」页生成（含图号、图型、来源与 DPI）；选好来源后点上面的图型按钮，会跳到绘图页并直接出图。</p>
+      </div>
+    </section>
+
+    <!-- ============ 拓扑页 ============ -->
+    <section class="page hidden" id="page-topo" data-page-node-id="tpS1c0G6Mk46vq9DR8uZIQ">
+      <div class="panel" data-page-node-id="tpP1a0G6Mk46vq9DR8uZa">
+        <p class="eyebrow">04 / 07 · TOPO</p>
+        <h2 data-page-node-id="tpH2b0G6Mk46vq9DR8uZb">网络拓扑分析（核心靶点 / 功能模块）</h2>
+        <p class="lede" data-page-node-id="tpP2b0G6Mk46vq9DR8uZbx">
+          核心节点按 <strong>介数中心性（betweenness）</strong> 降序排列 —— 即网络药理学常规口径的「核心靶点」；
+          功能模块由社区发现算法划分，并用 MCODE 风格邻域密度评分标注紧密程度。全部离线计算，无需联网。
+        </p>
+        <div class="form-grid" data-page-node-id="tpF3c0G6Mk46vq9DR8uZc">
+          <div class="field" data-page-node-id="tpD4d0G6Mk46vq9DR8uZd">
+            <label for="topo-source" data-page-node-id="tpL5e0G6Mk46vq9DR8uZe">网络数据来源</label>
+            <select id="topo-source" data-page-node-id="tpS6f0G6Mk46vq9DR8uZf">
+              <option value="sample" data-page-node-id="tpO7g0G6Mk46vq9DR8uZg">内置示例网络（推荐，列契约必然成立）</option>
+            </select>
+          </div>
+          <div class="field" data-page-node-id="tpD9i0G6Mk46vq9DR8uZi">
+            <label for="topo-algorithm" data-page-node-id="tpL0j0G6Mk46vq9DR8uZj">社区发现算法</label>
+            <select id="topo-algorithm" data-page-node-id="tpS1k0G6Mk46vq9DR8uZk">
+              <option value="louvain" data-page-node-id="tpO2l0G6Mk46vq9DR8uZl">Louvain（默认，模块度最优）</option>
+              <option value="infomap" data-page-node-id="tpO3m0G6Mk46vq9DR8uZm">Infomap（信息流）</option>
+              <option value="walktrap" data-page-node-id="tpO4n0G6Mk46vq9DR8uZn">Walktrap（随机游走）</option>
+            </select>
+          </div>
+          <div class="field" data-page-node-id="tpD5o0G6Mk46vq9DR8uZo">
+            <label for="topo-class" data-page-node-id="tpL6p0G6Mk46vq9DR8uZp">节点类型（仅作用于核心节点表）</label>
+            <select id="topo-class" data-page-node-id="tpS7q0G6Mk46vq9DR8uZq">
+              <option value="" data-page-node-id="tpO8r0G6Mk46vq9DR8uZr">全部（herb + molecule + target）</option>
+              <option value="target" data-page-node-id="tpO9s0G6Mk46vq9DR8uZs">仅靶点 target</option>
+              <option value="molecule" data-page-node-id="tpO0t0G6Mk46vq9DR8uZt">仅成分 molecule</option>
+              <option value="herb" data-page-node-id="tpO1u0G6Mk46vq9DR8uZu">仅药材 herb</option>
+            </select>
+          </div>
+          <div class="field" data-page-node-id="tpD2v0G6Mk46vq9DR8uZv">
+            <label for="topo-top-n" data-page-node-id="tpL3w0G6Mk46vq9DR8uZw">核心节点显示条数（top，0 = 全部）</label>
+            <input type="number" id="topo-top-n" value="30" min="0" max="2000" step="1" data-page-node-id="tpI4x0G6Mk46vq9DR8uZx">
+          </div>
+          <div class="field" data-page-node-id="tpD5y0G6Mk46vq9DR8uZy">
+            <label data-page-node-id="tpL6z0G6Mk46vq9DR8uZz">预处理</label>
+            <div class="checkbox-row" data-page-node-id="tpC7a0G6Mk46vq9DR8uZaa">
+              <label><input type="checkbox" id="topo-rem-dis-inter" data-page-node-id="tpR8b0G6Mk46vq9DR8uZab"> 移除孤立节点（rem.dis.inter）</label>
+            </div>
+          </div>
+        </div>
+        <p id="topo-hint" class="muted" data-page-node-id="tpH9c0G6Mk46vq9DR8uZac"></p>
+        <div class="actions" data-page-node-id="tpA0d0G6Mk46vq9DR8uZad">
+          <button id="btn-topo" class="btn primary" data-page-node-id="tpB1e0G6Mk46vq9DR8uZae">运行拓扑分析</button>
+        </div>
+        <p id="topo-status" class="status-line hidden" role="status" aria-live="polite" data-page-node-id="tpS2f0G6Mk46vq9DR8uZaf"></p>
+        <p class="next-step">下一步 → 拓扑可视化：模块规模柱状图 / 模块着色网络图。</p>
+      </div>
+
+      <div class="panel" data-page-node-id="tpP3g0G6Mk46vq9DR8uZag">
+        <h2 data-page-node-id="tpH4h0G6Mk46vq9DR8uZah">核心节点（中心性） <span id="topo-centrality-count" class="badge" data-page-node-id="tpC5i0G6Mk46vq9DR8uZai"></span></h2>
+        <div class="table-wrap" data-page-node-id="tpT6j0G6Mk46vq9DR8uZaj" tabindex="0" role="region" aria-label="数据表（可滚动查看）">
+          <table id="topo-centrality-table" class="data-table" data-page-node-id="tpTb0G6Mk46vq9DR8uZak">
+            <thead data-page-node-id="tpTc0G6Mk46vq9DR8uZal"></thead>
+            <tbody data-page-node-id="tpTd0G6Mk46vq9DR8uZam"></tbody>
+          </table>
+        </div>
+        <div class="actions" data-page-node-id="tpA7n0G6Mk46vq9DR8uZan">
+          <button id="btn-topo-export-centrality" class="btn" disabled data-page-node-id="tpB8o0G6Mk46vq9DR8uZao">导出 CSV</button>
+        </div>
+      </div>
+
+      <div class="panel" data-page-node-id="tpP9p0G6Mk46vq9DR8uZap">
+        <h2 data-page-node-id="tpH0q0G6Mk46vq9DR8uZaq">功能模块（社区） <span id="topo-modules-count" class="badge" data-page-node-id="tpC1r0G6Mk46vq9DR8uZar"></span></h2>
+        <div class="table-wrap" data-page-node-id="tpT2s0G6Mk46vq9DR8uZas" tabindex="0" role="region" aria-label="数据表（可滚动查看）">
+          <table id="topo-modules-table" class="data-table" data-page-node-id="tpTb0G6Mk46vq9DR8uZat">
+            <thead data-page-node-id="tpTc0G6Mk46vq9DR8uZau"></thead>
+            <tbody data-page-node-id="tpTd0G6Mk46vq9DR8uZav"></tbody>
+          </table>
+        </div>
+        <div class="actions" data-page-node-id="tpA3w0G6Mk46vq9DR8uZaw">
+          <button id="btn-topo-export-modules" class="btn" disabled data-page-node-id="tpB4x0G6Mk46vq9DR8uZax">导出 CSV</button>
+        </div>
+      </div>
+
+      <div class="panel" data-page-node-id="tpP7b0G6Mk46vq9DR8uZca">
+        <h2 data-page-node-id="tpH8c0G6Mk46vq9DR8uZcb">节点模块归属 <span id="topo-nodes-count" class="badge" data-page-node-id="tpC9d0G6Mk46vq9DR8uZcc"></span></h2>
+        <p class="muted" data-page-node-id="tpP0e0G6Mk46vq9DR8uZcd">
+          每个节点（药材 / 成分 / 靶点）所属模块编号、k-core、MCODE 风格邻域密度评分（mcode_score，∈[0,1]，越高越紧密）。
+        </p>
+        <div class="table-wrap" data-page-node-id="tpT1f0G6Mk46vq9DR8uZce" tabindex="0" role="region" aria-label="数据表（可滚动查看）">
+          <table id="topo-nodes-table" class="data-table" data-page-node-id="tpTb0G6Mk46vq9DR8uZcf">
+            <thead data-page-node-id="tpTc0G6Mk46vq9DR8uZcg"></thead>
+            <tbody data-page-node-id="tpTd0G6Mk46vq9DR8uZch"></tbody>
+          </table>
+        </div>
+        <div class="actions" data-page-node-id="tpA2g0G6Mk46vq9DR8uZci">
+          <button id="btn-topo-export-nodes" class="btn" disabled data-page-node-id="tpB3h0G6Mk46vq9DR8uZcj">导出 CSV</button>
+        </div>
+      </div>
+
+      <div class="panel" data-page-node-id="tpP5y0G6Mk46vq9DR8uZay">
+        <h2 data-page-node-id="tpH6z0G6Mk46vq9DR8uZaz">拓扑可视化</h2>
+        <div class="actions" data-page-node-id="tpA7a0G6Mk46vq9DR8uZba">
+          <button class="btn" data-topo-plot="module_barplot" data-page-node-id="tpB8b0G6Mk46vq9DR8uZbb">模块规模柱状图</button>
+          <button class="btn" data-topo-plot="module_netplot" data-page-node-id="tpB9c0G6Mk46vq9DR8uZbc">模块着色网络图</button>
+        </div>
+        <p class="muted" id="topo-plot-hint" style="margin:4px 0 8px">
+          「模块规模柱状图」用拓扑分析产出的<b>功能模块表</b>；「模块着色网络图」用<b>上方选择的网络数据源</b>（herb / molecule / target 三元组），按模块归属给节点着色 —— 两者都需先点「运行拓扑分析」得到模块归属。
+        </p>
+        <p id="topo_plot-status" class="status-line hidden" role="status" aria-live="polite" data-page-node-id="tpS0d0G6Mk46vq9DR8uZbd"></p>
+        <p id="topo-plot-error" class="error hidden" data-page-node-id="tpE1e0G6Mk46vq9DR8uZbe"></p>
+        <div class="plot-stage" data-page-node-id="tpP2f0G6Mk46vq9DR8uZbf">
+          <img id="topo-plot-img" class="plot-img" alt="拓扑图" style="display:none;" data-page-node-id="tpI3g0G6Mk46vq9DR8uZbg">
+          <p id="topo-plot-empty" class="muted" data-page-node-id="tpE4h0G6Mk46vq9DR8uZbh">尚未生成图。</p>
+        </div>
+        <div class="actions" data-page-node-id="tpA5i0G6Mk46vq9DR8uZbi">
+          <button id="btn-topo-plot-export" class="btn" disabled data-page-node-id="tpB6j0G6Mk46vq9DR8uZbj">导出 PNG</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 结果页 ============ -->
+    <section class="page hidden" id="page-result" data-page-node-id="Xk8UAYCH44bfEFKF2InoXM">
+      <div class="panel" data-page-node-id="fs5dwST6U5xVA99idoSCkw">
+        <p class="eyebrow">06 / 07 · RESULT</p>
+        <h2 data-page-node-id="IvnT7bTWYQWpOdeKftEUlU">本次分析结果汇总</h2>
+        <p class="lede" data-page-node-id="ywZUjt3wFRMeJgi95e0mgM">这里汇总本次会话产生的查询结果与图，便于统一导出。</p>
+        <div id="result-list" class="result-list" data-page-node-id="3BtarfrMmwLJ5Gd0pYlGCA"></div>
+        <p id="result-empty" class="muted">本次会话还没有产出。去「查询」或「绘图」跑一次，结果会自动记到这里。</p>
+      </div>
+    </section>
+
+    <!-- ============ 关于页 ============ -->
+    <section class="page hidden" id="page-about" data-page-node-id="vo0yJ8zuKdF6368Y6bDe76">
+      <div class="panel" data-page-node-id="BBM1s6EMo3HWSwdFVp4FDN">
+        <p class="eyebrow">07 / 07 · ABOUT</p>
+        <h2 data-page-node-id="ncbdT4Y2W9ytiuQQKZKipy">关于 tcmnetpharma</h2>
+        <div id="about-info" class="about-info" data-page-node-id="067WHFrD4Vtd7Dq8vwJmA8">
+          <p data-page-node-id="fT45xyWgeSFrVPlTPmEpeZ">加载中...</p>
+        </div>
+      </div>
+
+      <!-- 系统要求与性能：数字全部来自本项目实测（2026-10-19），不是通用套话。
+           放在「关于」页而不是每个功能页刷屏：用户只在装之前/排查慢的时候来找它。 -->
+      <div class="panel">
+        <h2>系统要求与性能参考</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="数据表（可滚动查看）">
+          <table class="data-table">
+            <thead><tr><th>项目</th><th>要求 / 实测值</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>操作系统</td><td>Windows 10 / 11（64 位）</td><td>依赖 WebView2 运行时（Win11 自带）</td></tr>
+              <tr><td>可用内存</td><td>建议 ≥ 4 GB</td><td>富集分析峰值实测 330–385 MB，另加运行时与界面开销</td></tr>
+              <tr><td>磁盘空间</td><td>安装后约 900 MB；建议预留 ≥ 2 GB</td><td>解压后 899 MB（运行时 173 MB + R 包 717 MB），导出结果另占空间</td></tr>
+              <tr><td>富集分析耗时</td><td>约 20 秒</td><td><strong>与输入基因数几乎无关</strong>（8 / 30 / 100 / 200 个基因均为 20–24 秒）——主要开销是加载基因集</td></tr>
+              <tr><td>交集靶点耗时</td><td>约 3 秒</td><td>麻黄 × Asthma 实测 3.3 秒 / 1,115 个靶点</td></tr>
+              <tr><td>首次启动</td><td>比后续启动慢</td><td>杀毒软件首次扫描运行时文件所致，属正常现象</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <!-- 性能排查（原属「系统要求与性能参考」面板；2026-10-28 修正：
+             此前「数据来源与许可」面板被误嵌在本面板内部，两个主题混在一起） -->
+        <p class="muted">性能偏慢时优先检查：① 杀毒软件实时扫描是否覆盖安装目录；② 可用内存是否低于 4 GB；③ 是否同时开着其他占内存的程序。</p>
+      </div>
+
+      <!-- 数据来源与许可（2026-10-28 补全）：原稿只写 STRING 一家，而软件实际分发
+           9 个数据库 + 3 套基因集。CC BY / CC BY-SA 要求署名、ODbL 要求标明数据库权利，
+           故逐源列明，并给出「数据整体许可」与「代码许可」的区分。 -->
+      <div class="panel">
+        <h2>数据来源与许可</h2>
+        <p class="muted">本软件分发的知识库是 <strong>9 个上游数据库 + 3 套基因集</strong>的派生整合结果，
+          不是任何上游库的原始文件。各源许可不同，<strong>再分发或撰写论文时请逐源署名</strong>：</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="数据表（可滚动查看）">
+          <table class="data-table">
+            <thead><tr><th>来源</th><th>版本</th><th>许可</th><th>本软件中的用途</th></tr></thead>
+            <tbody>
+              <tr><td>TCMSP</td><td>2026-08 抓取</td><td>ODbL（数据库权利）</td><td>药材–成分–靶点主表</td></tr>
+              <tr><td>HERB 2.0</td><td>2024-11</td><td>公开下载（须引用）</td><td>性味归经、药材实体</td></tr>
+              <tr><td>BATMAN-TCM 2.0</td><td>2.0</td><td>公开下载（须引用）</td><td>成分–靶点补充</td></tr>
+              <tr><td>ETCM2</td><td>2.0</td><td>注册后使用</td><td>成分 ADME、药材靶点</td></tr>
+              <tr><td>ChEMBL</td><td>37</td><td>CC BY-SA 3.0</td><td>靶点标准化、作用机制与适应症</td></tr>
+              <tr><td>STRING</td><td>v12.0</td><td>CC BY 4.0</td><td>PPI（human physical，score ≥ 700）</td></tr>
+              <tr><td>TRRUST</td><td>v2</td><td>CC BY-SA 4.0</td><td>转录因子–靶点调控</td></tr>
+              <tr><td>Open Targets</td><td>25.06</td><td>CC0 1.0</td><td>疾病–靶点关联</td></tr>
+              <tr><td>SymMap</td><td>V2.0</td><td>站点未明示；<strong>仅限学术使用</strong></td><td>疾病本体映射</td></tr>
+              <tr><td>WikiPathways</td><td>20261010</td><td>CC0（公有领域）</td><td>离线富集基因集（人 991 / 鼠 214 条）</td></tr>
+              <tr><td>Reactome</td><td>2026-09-05</td><td>CC BY 4.0</td><td>离线富集基因集（全层级）</td></tr>
+              <tr><td>Gene Ontology</td><td>3.23</td><td>CC BY 4.0</td><td>离线富集基因集（BP/CC/MF）</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted"><strong>STRING 的具体派生方式</strong>（CC BY 4.0 要求说明所做修改）：仅保留 human
+          <em>physical subnetwork</em>（有实验依据的物理互作）、combined score ≥ 700（high confidence），
+          并把 STRING 蛋白 ID 映射为 HGNC 基因符号——<strong>不是</strong> STRING 原始文件。
+          请引用 Szklarczyk D, et al. (2023) <em>Nucleic Acids Res</em> 51(D1):D638–D645。
+          边界：仅覆盖人类（taxid 9606），不在 STRING 中的基因不产生互作边；阈值可在 PPI 步骤调整
+          （700 high / 400 medium / 150 low）。</p>
+        <p class="muted"><strong>不随软件分发</strong>：TTD（All rights reserved）、KEGG（专有；需要在 R 中用
+          <code>tcm_enrich(ont = "KEGG")</code> 联网自取）、<strong>《中国药典》2025 年版</strong>
+          （仅作命名与性味归经的口径参照，未打包）。</p>
+        <p class="muted"><strong>许可</strong>：软件代码为 <strong>GPL-3</strong>；运行时数据整体为
+          <strong>CC BY-NC-SA 4.0</strong>（非商业 + 相同方式共享）。非商业：上游 SymMap 仅限学术使用；
+          相同方式共享：TCMSP（ODbL）与 ChEMBL（CC BY-SA 3.0）本身带互惠义务。
+          再分发（含修改版）须保留上述全部署名、以同一许可分发并说明修改。
+          <strong>在论文中使用分析结果（图、表、结论）不受此限制</strong>，正常引用即可。</p>
+        <p class="muted">数据 DOI：
+          <a href="https://doi.org/10.5281/zenodo.23681366" target="_blank" rel="noopener">10.5281/zenodo.23681366</a>
+          （CC BY-NC-SA 4.0）　｜　软件 DOI：
+          <a href="https://doi.org/10.5281/zenodo.23688902" target="_blank" rel="noopener">10.5281/zenodo.23688902</a>
+          （GPL-3）</p>
+      </div>
+
+      <!-- 使用声明（2026-10-28 boss 要求）：把用途限制、来源归属与引用要求集中成一段，
+           不再散落在许可段落里 —— 读者容易只看到「CC BY-NC-SA」就以为可以随便商用。 -->
+      <div class="panel">
+        <h2>使用声明</h2>
+        <p class="muted"><strong>用途限定</strong>：本项目（软件与随附数据）的开发与传播，
+          仅供<strong>科学研究、教学学习、个人训练与技术交流</strong>使用。
+          请勿将其整体或部分用于<strong>商业化产品、付费服务或商业评测</strong>；
+          亦不得去除署名后转售、重新包装发行或冒称原创（即「盗用」）。</p>
+        <p class="muted"><strong>来源与权利</strong>：本项目的全部数据与 R 包能力，均建立在公开的
+          <strong>开源项目与公共数据库</strong>之上（逐源见上一节）。原始数据的著作权与数据库权利
+          归各上游作者与机构所有；本项目只分发<strong>经筛选、键标准化与跨源合并的派生结果</strong>，
+          不主张对上游原始数据的所有权。</p>
+        <p class="muted"><strong>引用要求</strong>：凡在论文、报告、教学材料或公开演示中使用本软件或其数据，
+          请<strong>同时引用</strong>：① 本软件
+          <a href="https://doi.org/10.5281/zenodo.23688902" target="_blank" rel="noopener">10.5281/zenodo.23688902</a>；
+          ② 数据集
+          <a href="https://doi.org/10.5281/zenodo.23681366" target="_blank" rel="noopener">10.5281/zenodo.23681366</a>；
+          ③ 你实际用到的上游数据库（清单与引用格式见上一节、随包《数据来源与许可.txt》）。
+          这是<strong>使用条件，不是可选项</strong>。</p>
+        <p class="muted"><strong>免责</strong>：本软件与数据按「现状」提供，不对完整性、准确性作明示或默示担保；
+          分析结果<strong>不构成任何医疗、诊断或用药建议</strong>，不得作为临床决策依据。
+          因使用本项目产生的学术、商业或法律后果，由使用者自行承担。</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 页脚常驻声明（2026-10-28）：用户七成时间在查询/富集页，永远不会点「关于」，
+       故把最必须在场的一句放在每页都有的页脚；全文仍以关于页为准。 -->
+  <footer class="app-footer">
+    <span>仅供科学研究、教学学习与个人训练使用 · 不构成任何医疗、诊断或用药建议</span>
+    <span class="app-footer-sep">｜</span>
+    <span>数据与 R 包能力均来自公开开源项目与数据库，使用时请引用本软件、数据集及所涉上游库（详见导航「关于」）</span>
+  </footer>
+
+  <script src="/rdesk.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

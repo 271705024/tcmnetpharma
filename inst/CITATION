@@ -12,13 +12,13 @@ bibentry(
                       comment = c(ORCID = "0009-0003-5096-1803")),
                person(given = "Hui Juan", family = "Yu")),
   year     = "2026",
-  version  = "0.2.1",
-  note     = "R package version 0.2.1, GPL-3",
+  version  = "0.2.2",
+  note     = "R package version 0.2.2, GPL-3",
   url      = "https://github.com/271705024/tcmnetpharma",
   doi      = "10.5281/zenodo.23688902",
   textVersion = paste("Zheng, JianXiao; Yu, Hui Juan (2026). tcmnetpharma: multi-source",
                       "Traditional Chinese Medicine network pharmacology analysis toolkit",
-                      "(Version 0.2.1) [Computer software].",
+                      "(Version 0.2.2) [Computer software].",
                       "https://doi.org/10.5281/zenodo.23688902")
 )
 

@@ -1,0 +1,40 @@
+tcmnetpharma 引用信息（CITATION）
+=================================
+若你在论文、报告或产品中使用了本软件，请按下列格式引用。
+
+软件（Software）
+----------------
+Zheng, JianXiao; Yu, Hui Juan (corresponding author) (2026). tcmnetpharma:
+multi-source Traditional Chinese Medicine network pharmacology analysis
+toolkit (Version 0.2.2) [Computer software]. Zenodo.
+https://doi.org/10.5281/zenodo.23688902
+源码：https://github.com/271705024/tcmnetpharma
+
+数据（Dataset）
+--------------
+Zheng, JianXiao; Yu, Hui Juan (corresponding author) (2026). tcmnetpharma
+runtime dataset: multi-source Traditional Chinese Medicine network
+pharmacology data (TCMNP v1.3.0) [Data set]. Zenodo.
+https://doi.org/10.5281/zenodo.23681366
+
+> 两条 DOI 均为**概念 DOI**（恒解析最新版本）；引用时勿改用版本 DOI。
+
+许可：代码 GPL-3；数据 CC BY-NC-SA 4.0（非商业 + 相同方式共享）。
+
+
+上游数据库（请同时引用你实际用到的）
+----------------------------------
+TCMSP          Ru J, et al. (2014) J Cheminform
+HERB 2.0       Fang S, et al. (2021) Nucleic Acids Res
+BATMAN-TCM 2.0 Liu Z, et al. (2024)
+ETCM2          Zhang Y, et al. (2023)
+ChEMBL 37      EMBL-EBI（引用格式见 ChEMBL 官方文档）
+STRING v12     Szklarczyk D, et al. (2023) Nucleic Acids Res 51:D638–D645
+TRRUST v2      Han H, et al. (2018) Nucleic Acids Res
+Open Targets   Ochoa D, et al. (2023) Nature Genetics
+SymMap V2      Wu Y, et al. (2019) Nucleic Acids Res
+WikiPathways   Martens M, et al. (2021) Nucleic Acids Res
+Reactome       Gillespie M, et al. (2022) Nucleic Acids Res
+Gene Ontology  Ashburner M, et al. (2000) Nature Genetics
+
+完整署名与许可义务见同目录《数据来源与许可.txt》。
