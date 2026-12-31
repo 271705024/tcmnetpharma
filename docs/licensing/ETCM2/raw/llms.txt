@@ -1,0 +1,18 @@
+# CMNPD Interface Documentation
+
+> Agents can also search and read this documentation through its [MCP server](https://docs.cmnpd.org/~gitbook/mcp).
+
+## Pages
+
+- [CMNPD Docs](https://docs.cmnpd.org/master.md)
+- [Tutorial](https://docs.cmnpd.org/tutorial.md)
+- [About](https://docs.cmnpd.org/about.md)
+- [Downloads](https://docs.cmnpd.org/downloads.md)
+- [Frequently Asked Questions](https://docs.cmnpd.org/frequently-asked-questions.md)
+  - [Data Questions](https://docs.cmnpd.org/frequently-asked-questions/data-questions.md)
+  - [General Questions](https://docs.cmnpd.org/frequently-asked-questions/general-questions.md)
+  - [Parameter Questions](https://docs.cmnpd.org/frequently-asked-questions/parameter-questions.md)
+- [Acknowledgments](https://docs.cmnpd.org/acknowledgments.md)
+- [Disclaimer](https://docs.cmnpd.org/disclaimer.md)
+- [Terms and Conditions](https://docs.cmnpd.org/terms-and-conditions.md)
+- [Contact](https://docs.cmnpd.org/contact.md)

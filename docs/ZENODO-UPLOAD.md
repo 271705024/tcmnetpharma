@@ -1,5 +1,7 @@
 # Zenodo 上传清单 — tcmnetpharma 外部化数据集
 
+> **路径约定**：下文 `<WS>` 指本机工作区根目录（编写时的本地路径，按实际位置替换）。
+>
 > 配套方案：发布交接手册 `docs/RELEASE-GITEE-GITHUB.md` 的「数据外置（1b）」收尾步。
 > 数据集与代码分离托管：代码在 GitHub/Gitee（`tcmnetpharma`），**数据集发 Zenodo 拿 DOI**（论文可引用），由 `tools/fetch-data.R` 按版本拉取。
 
@@ -16,7 +18,7 @@
 | 文件数 | 19 个 `.parquet` |
 | 总体积 | 182.3 MB（单文件最大 `standard_herb_mol_target.parquet` = 101.62 MB） |
 | Zenodo 限制 | 单文件 ≤ 50 GB、总计 ≤ 100 GB → 182 MB 远在限制内 |
-| 本地源 | `D:/update new R/backups/tcmnp-inst-extdata-2026-10-22/` |
+| 本地源 | `<WS>/backups/tcmnp-inst-extdata-2026-10-22/` |
 | 完整性 | 19 个文件 sha256 见 §3；与包内 `inst/extdata/` 逐字节一致（`wt_match=True`） |
 
 ---
@@ -152,7 +154,7 @@ keyed and merged derivative tables. Per-source detail: inst/extdata/DATA-README.
 2. 页面分两层卡：**Files**（先传文件）与 **Basic information**（填元数据）。
 
 ### 5.2 传文件（Files 区）
-3. 把 `D:/update new R/backups/tcmnp-inst-extdata-2026-10-22/` 下的 **19 个 `.parquet`** 直接**拖进**上传区（或点 browse 多选）。
+3. 把 `<WS>/backups/tcmnp-inst-extdata-2026-10-22/` 下的 **19 个 `.parquet`** 直接**拖进**上传区（或点 browse 多选）。
    - 共 182.3 MB，Zenodo 限制单文件 50 GB，毫无压力，无需分卷。
    - 校园网若中途掉线，传完的文件会保留，刷新重传剩余即可。
 

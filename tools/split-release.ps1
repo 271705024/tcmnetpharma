@@ -1,25 +1,40 @@
 <#
 .SYNOPSIS
-  Split the RDesk-built Windows portable zip into fixed-size parts and emit complete checksums.
+  Split the RDesk-built Windows portable zip into fixed-size parts, emit complete
+  checksums, and generate a self-verifying merge-parts.bat (v0.2.2 起).
 .DESCRIPTION
   1) Split into N parts: <base>.zip.001 ... <base>.zip.NNN
-  2) Generate merge-parts.bat (copy /b merge + certutil SHA256 verify)
-  3) Generate SHA256SUMS.txt containing the SHA256 of EVERY part AND the merged zip
+  2) Generate SHA256SUMS.txt containing the SHA256 of EVERY part AND the merged zip
      -- fixes the v0.2.0 issue where SHA256SUMS.txt had only the merged line (audit F3)
+  3) Generate merge-parts.bat that (unlike the v0.2.1 script):
+     - refuses to run when a part or SHA256SUMS.txt is missing            -> exit 1
+     - aborts when copy /b fails                                          -> exit 1
+     - recomputes SHA256 of every part and of the merged zip and compares
+       against SHA256SUMS.txt (any mismatch)                              -> exit 2
+     - deletes the untrusted merged zip on verification failure
+     - always ends with pause (success and failure paths), exit /b 0 on success
+     - is pure ASCII + CRLF (no mojibake / mixed line endings)
 .PARAMETER ZipPath
-  Full path to the zip to split (e.g. tcmnetpharma-0.2.1-windows-final.zip)
+  Full path to the zip to split (e.g. tcmnetpharma-0.2.2-windows-final.zip)
 .PARAMETER OutDir
   Output directory for parts, default dist/
 .PARAMETER PartBytes
   Bytes per part, default 83886080 (80 MiB)
+.PARAMETER EmitMergeBatOnly
+  Test hook: do not split anything; only render merge-parts.bat from -BatZipName /
+  -BatPartNames into -BatOutFile. Used by tools/test-merge-parts.ps1.
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File tools/split-release.ps1 `
-    -ZipPath "tcmnetpharma-0.2.1-windows-final.zip" -OutDir dist
+    -ZipPath "tcmnetpharma-0.2.2-windows-final.zip" -OutDir dist
 #>
 param(
-  [Parameter(Mandatory = $true)] [string]$ZipPath,
+  [Parameter(Mandatory = $false)] [string]$ZipPath,
   [string]$OutDir = "dist",
-  [long]$PartBytes = 83886080
+  [long]$PartBytes = 83886080,
+  [switch]$EmitMergeBatOnly,
+  [string]$BatZipName,
+  [string[]]$BatPartNames,
+  [string]$BatOutFile
 )
 
 $ErrorActionPreference = "Stop"
@@ -31,6 +46,119 @@ function Compute-Sha256File ($path) {
   finally { $s.Close(); $sha.Dispose() }
 }
 
+function New-MergeBatContent {
+  param(
+    [Parameter(Mandatory = $true)] [string]$ZipName,
+    [Parameter(Mandatory = $true)] [string[]]$PartNames,
+    [string]$SumsName = "SHA256SUMS.txt"
+  )
+  if (-not $ZipName) { throw "BatZipName/ZipName is required" }
+  if (-not $PartNames -or $PartNames.Count -lt 1) { throw "BatPartNames/PartNames is required" }
+
+  $partList = ($PartNames -join " ")
+  $copySrc  = ($PartNames -join " + ")
+
+  $lines = @(
+    "@echo off",
+    "setlocal EnableExtensions EnableDelayedExpansion",
+    "cd /d `"%~dp0`"",
+    "",
+    "set `"ZIP=$ZipName`"",
+    "set `"SUMS=$SumsName`"",
+    "set `"PARTS=$partList`"",
+    "",
+    "echo ============================================================",
+    "echo  tcmnetpharma portable package: merge parts and verify SHA256",
+    "echo ============================================================",
+    "echo.",
+    "",
+    "rem --- step 1: every part and the checksum manifest must exist ---",
+    "if not exist `"%SUMS%`" (",
+    "  echo [FAIL] SHA256SUMS.txt not found next to this script.",
+    "  goto :fail1",
+    ")",
+    "for %%F in (%PARTS%) do (",
+    "  if not exist `"%%F`" (",
+    "    echo [FAIL] missing part: %%F",
+    "    goto :fail1",
+    "  )",
+    ")",
+    "",
+    "rem --- step 2: merge parts in order ---",
+    "echo [1/3] merging parts with copy /b ...",
+    "copy /b $copySrc `"%ZIP%`" >nul",
+    "if errorlevel 1 (",
+    "  echo [FAIL] copy /b failed. Free disk space or check permissions, then retry.",
+    "  goto :fail1",
+    ")",
+    "",
+    "rem --- step 3: verify every part against SHA256SUMS.txt ---",
+    "echo [2/3] verifying each part against %SUMS% ...",
+    "for %%F in (%PARTS%) do (",
+    "  set `"ACT=`"",
+    "  for /f `"skip=1 delims=`" %%H in ('certutil -hashfile `"%%F`" SHA256') do if not defined ACT set `"ACT=%%H`"",
+    "  set `"ACT=!ACT: =!`"",
+    "  set `"EXP=`"",
+    "  for /f `"usebackq tokens=1,2`" %%A in (`"%SUMS%`") do if /i `"%%B`"==`"%%F`" set `"EXP=%%A`"",
+    "  if /i not `"!ACT!`"==`"!EXP!`" (",
+    "    echo [FAIL] sha256 mismatch: %%F",
+    "    echo        expected: !EXP!",
+    "    echo        actual  : !ACT!",
+    "    goto :fail2",
+    "  )",
+    "  echo   [OK] %%F",
+    ")",
+    "",
+    "rem --- step 4: verify the merged zip against SHA256SUMS.txt ---",
+    "echo [3/3] verifying merged zip against %SUMS% ...",
+    "set `"ACT=`"",
+    "for /f `"skip=1 delims=`" %%H in ('certutil -hashfile `"%ZIP%`" SHA256') do if not defined ACT set `"ACT=%%H`"",
+    "set `"ACT=!ACT: =!`"",
+    "set `"EXP=`"",
+    "for /f `"usebackq tokens=1,2`" %%A in (`"%SUMS%`") do if /i `"%%B`"==`"%ZIP%`" set `"EXP=%%A`"",
+    "if /i not `"!ACT!`"==`"!EXP!`" (",
+    "  echo [FAIL] sha256 mismatch: %ZIP%",
+    "  echo        expected: !EXP!",
+    "  echo        actual  : !ACT!",
+    "  goto :fail2",
+    ")",
+    "echo   [OK] %ZIP%",
+    "",
+    "echo.",
+    "echo [OK] All parts verified. The merged zip is ready to unzip.",
+    "echo.",
+    "pause",
+    "exit /b 0",
+    "",
+    ":fail2",
+    "echo.",
+    "echo [FAIL] Verification failed. Do NOT use the merged file.",
+    "echo        Delete it, re-download the damaged or missing part, and run again.",
+    "echo.",
+    "if exist `"%ZIP%`" del /q `"%ZIP%`"",
+    "pause",
+    "exit /b 2",
+    "",
+    ":fail1",
+    "echo.",
+    "echo [FAIL] Merge aborted.",
+    "echo.",
+    "pause",
+    "exit /b 1"
+  )
+  # CRLF only, pure ASCII -> no mixed line endings, no mojibake
+  return (($lines -join "`r`n") + "`r`n")
+}
+
+if ($EmitMergeBatOnly) {
+  if (-not $BatOutFile) { throw "-BatOutFile is required with -EmitMergeBatOnly" }
+  $content = New-MergeBatContent -ZipName $BatZipName -PartNames $BatPartNames
+  [System.IO.File]::WriteAllText($BatOutFile, $content, [System.Text.Encoding]::ASCII)
+  Write-Host ("  wrote merge-parts.bat (test mode) -> {0}" -f $BatOutFile)
+  exit 0
+}
+
+if (-not $ZipPath) { throw "-ZipPath is required (or use -EmitMergeBatOnly for tests)" }
 if (-not (Test-Path $ZipPath)) { Write-Error "zip not found: $ZipPath"; exit 1 }
 
 $zip     = (Resolve-Path $ZipPath).Path
@@ -62,21 +190,15 @@ try {
 $mergedHash = Compute-Sha256File $zip
 $lines.Add("$mergedHash  $zipName")
 
-# Write SHA256SUMS.txt: parts first, merged last
+# Write SHA256SUMS.txt: parts first, merged last (ASCII, CRLF)
 Set-Content -Path (Join-Path $OutDir "SHA256SUMS.txt") -Value $lines -Encoding ASCII
 Write-Host ("  wrote SHA256SUMS.txt  ({0} lines = {1} parts + 1 merged)" -f $lines.Count, $parts.Count)
 
-# Write merge-parts.bat
-$mergeLine = "copy /b " + ($parts -join " + ") + " $zipName"
-$merge = @"
-@echo off
-REM Merge all .zip.00X parts back into $zipName
-REM Usage: keep this file together with all parts in one folder, then double-click
-$mergeLine
-certutil -hashfile $zipName SHA256
-"@
-Set-Content -Path (Join-Path $OutDir "merge-parts.bat") -Value $merge -Encoding ASCII
-Write-Host ("  wrote merge-parts.bat  (merge {0} parts -> {1})" -f $parts.Count, $zipName)
+# Write merge-parts.bat (v0.2.2: validating, pausing, ASCII, CRLF)
+$batContent = New-MergeBatContent -ZipName $zipName -PartNames $parts.ToArray()
+$batPath = Join-Path $OutDir "merge-parts.bat"
+[System.IO.File]::WriteAllText($batPath, $batContent, [System.Text.Encoding]::ASCII)
+Write-Host ("  wrote merge-parts.bat  (verify {0} parts + merged, CRLF/ASCII)" -f $parts.Count)
 
 Write-Host ""
 Write-Host "Done. dist/ contents:"

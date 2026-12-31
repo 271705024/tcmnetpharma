@@ -1,5 +1,7 @@
 # tcmnetpharma 发布交接手册（GitHub 上传 · 不稳定网络方案）
 
+> **路径约定**：下文 `<WS>` 指本机工作区根目录（编写时的本地路径，按实际位置替换）。
+>
 > 决策：**1b 数据外置 + A Gitee 桥接**。本机只 push 到 Gitee（国内快稳），
 > 由 Gitee 的「仓库镜像管理」自动跨境同步到 GitHub，彻底绕开校园网不稳。
 
@@ -13,8 +15,8 @@
 | `.git` 体积 | 15 MB（重写前 1.1 GB） |
 | 许可证 | GPL-3（`DESCRIPTION` + `LICENSE`） |
 | 数据外置 | `inst/extdata/*.parquet` 已移出 git，改由 `tools/fetch-data.R` 拉取 |
-| 回滚点 | `D:/update new R/backups/TCMNP-main-pre-rewrite-2026-10-22.bundle`（全量历史） |
-| 外置数据文件 | `D:/update new R/backups/tcmnp-inst-extdata-2026-10-22/*.parquet`（19 个，共 183 MB） |
+| 回滚点 | `<WS>/backups/TCMNP-main-pre-rewrite-2026-10-22.bundle`（全量历史） |
+| 外置数据文件 | `<WS>/backups/tcmnp-inst-extdata-2026-10-22/*.parquet`（19 个，共 183 MB） |
 
 ## 1. 在 Gitee 建空仓库 ✅ 已完成（2026-10-26）
 
@@ -28,7 +30,7 @@
 - 已推送 `main`（`git push -u gitee main`），75 个提交全部上链，0 parquet 入库，`.git` 15 MB。
 
 ```bash
-cd "D:/update new R/TCMNP-main"
+cd "<WS>/TCMNP-main"
 
 # 已配置好的 remote（SSH）
 git remote -v
@@ -93,7 +95,7 @@ git push -u origin main
 
 若历史重写后发现问题，可从 bundle 整体恢复：
 ```bash
-cd "D:/update new R"
+cd "<WS>"
 git clone backups/TCMNP-main-pre-rewrite-2026-10-22.bundle tcmnetpharma-rollback
 ```
 （bundle 含重写前全部 55 个提交，可逐文件取回。）
