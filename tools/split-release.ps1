@@ -6,7 +6,9 @@
   1) Split into N parts: <base>.zip.001 ... <base>.zip.NNN
   2) Generate SHA256SUMS.txt containing the SHA256 of EVERY part AND the merged zip
      -- fixes the v0.2.0 issue where SHA256SUMS.txt had only the merged line (audit F3)
-  3) Generate merge-parts.bat that (unlike the v0.2.1 script):
+  3) SHA256SUMS.txt also covers merge-parts.bat itself (second audit P2), and can
+     be signed: -SignKey <ssh private key> -> SHA256SUMS.txt.sig (ssh-keygen -Y sign, namespace file)
+  4) Generate merge-parts.bat that (unlike the v0.2.1 script):
      - refuses to run when a part or SHA256SUMS.txt is missing            -> exit 1
      - aborts when copy /b fails                                          -> exit 1
      - recomputes SHA256 of every part and of the merged zip and compares
@@ -23,6 +25,10 @@
 .PARAMETER EmitMergeBatOnly
   Test hook: do not split anything; only render merge-parts.bat from -BatZipName /
   -BatPartNames into -BatOutFile. Used by tools/test-merge-parts.ps1.
+.PARAMETER SignKey
+  Optional path to an SSH private key. When given, SHA256SUMS.txt is signed into
+  SHA256SUMS.txt.sig (ssh-keygen -Y sign -f <key> -n file SHA256SUMS.txt).
+  Verify with: ssh-keygen -Y verify -f allowed_signers -I <identity> -n file -s SHA256SUMS.txt.sig < SHA256SUMS.txt
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File tools/split-release.ps1 `
     -ZipPath "tcmnetpharma-0.2.2-windows-final.zip" -OutDir dist
@@ -34,7 +40,8 @@ param(
   [switch]$EmitMergeBatOnly,
   [string]$BatZipName,
   [string[]]$BatPartNames,
-  [string]$BatOutFile
+  [string]$BatOutFile,
+  [string]$SignKey = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -186,19 +193,40 @@ try {
   }
 } finally { $reader.Close() }
 
-# Whole-file hash of the merged zip (matches the last line of SHA256SUMS.txt)
+# Whole-file hash of the merged zip (the merged zip line of SHA256SUMS.txt)
 $mergedHash = Compute-Sha256File $zip
 $lines.Add("$mergedHash  $zipName")
-
-# Write SHA256SUMS.txt: parts first, merged last (ASCII, CRLF)
-Set-Content -Path (Join-Path $OutDir "SHA256SUMS.txt") -Value $lines -Encoding ASCII
-Write-Host ("  wrote SHA256SUMS.txt  ({0} lines = {1} parts + 1 merged)" -f $lines.Count, $parts.Count)
 
 # Write merge-parts.bat (v0.2.2: validating, pausing, ASCII, CRLF)
 $batContent = New-MergeBatContent -ZipName $zipName -PartNames $parts.ToArray()
 $batPath = Join-Path $OutDir "merge-parts.bat"
 [System.IO.File]::WriteAllText($batPath, $batContent, [System.Text.Encoding]::ASCII)
 Write-Host ("  wrote merge-parts.bat  (verify {0} parts + merged, CRLF/ASCII)" -f $parts.Count)
+
+# Manifests also covers merge-parts.bat itself (second audit P2: single, incomplete anchor)
+$batHash = Compute-Sha256File $batPath
+$lines.Add("$batHash  merge-parts.bat")
+$sumsPath = Join-Path $OutDir "SHA256SUMS.txt"
+Set-Content -Path $sumsPath -Value $lines -Encoding ASCII
+Write-Host ("  wrote SHA256SUMS.txt  ({0} lines = {1} parts + 1 merged + 1 merge-parts.bat)" -f $lines.Count, $parts.Count)
+
+if ($SignKey) {
+  if (-not (Test-Path $SignKey)) { throw "sign key not found: $SignKey" }
+  if (-not (Get-Command ssh-keygen -ErrorAction SilentlyContinue)) { throw "ssh-keygen not found in PATH" }
+  $sigPath = "$sumsPath.sig"
+  if (Test-Path $sigPath) { Remove-Item $sigPath -Force }
+  # ssh-keygen writes progress to stderr; PS 5.1 + EAP Stop would treat that as a
+  # terminating NativeCommandError, so relax EAP for this call only.
+  $prevEap = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  & ssh-keygen -Y sign -f $SignKey -n file $sumsPath 2>$null | Out-Null
+  $signExit = $LASTEXITCODE
+  $ErrorActionPreference = $prevEap
+  if ($signExit -ne 0 -or -not (Test-Path $sigPath)) { throw "ssh-keygen -Y sign failed (exit $signExit)" }
+  Write-Host ("  wrote SHA256SUMS.txt.sig  (ssh-keygen -Y sign, -n file, key {0})" -f (Split-Path $SignKey -Leaf))
+} else {
+  Write-Host "  NOTE: SHA256SUMS.txt left UNSIGNED (pass -SignKey <ssh private key> to emit SHA256SUMS.txt.sig)"
+}
 
 Write-Host ""
 Write-Host "Done. dist/ contents:"
