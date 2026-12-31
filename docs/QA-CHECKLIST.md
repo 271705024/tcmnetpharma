@@ -170,7 +170,7 @@
 | `data-raw/exe-bundle/{CITATION,使用说明,数据来源与许可}.txt`（母工作区） | 修改 | 发行包文本模板口径修复（含新发现的第 5 处） |
 | `data-raw/zenodo-dataset/README.md`、`gui-app/DESCRIPTION`（母工作区） | 修改 | 数据集 README 引用段署名；GUI 版本 0.2.0→0.2.1 |
 
-> **2026-11-11 boss 指令「修修修，推推推」：本轮改动已 commit 并 push 到 Gitee `main`；GitHub 侧由 Gitee 镜像同步。** 推送会触发 CI，检查项名改为 `check (release)` / `check (oldrel-1)`（若配了分支保护需同步改名）。母工作区 `D:/update new R` 按设计**无 remote**（含论文初稿/私有笔记，仅本地版本控制），其改动只做本地 commit。
+> **2026-11-11 boss 指令「修修修，推推推」：本轮改动已 commit 并 push 到 Gitee `main`；GitHub 侧由 Gitee 镜像同步。** 推送会触发 CI，检查项名改为 `check (release)` / `check (oldrel-1)`（若配了分支保护需同步改名）。母工作区 `<WS>` 按设计**无 remote**（含论文初稿/私有笔记，仅本地版本控制），其改动只做本地 commit。
 
 ### 8.3 主动复核发现的三处失实 / 缺陷（已登记）
 

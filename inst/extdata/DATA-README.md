@@ -175,7 +175,7 @@ TCMNP_<major>.<minor>.<patch>_<YYYY-MM-DD>
 | TCMSP | 2026-08-22 抓取 | ODbL | 基础关系 + ADME |
 | HERB 2.0 | 2.0, 2024-11 更新（2026-08-22 下载） | 公开下载（引用 Fang et al. 2021） | 枢纽映射 + 性味归经 |
 | BATMAN-TCM 2.0 | 2.0（2026-08-22 下载） | 公开下载（引用 Liu et al. 2024） | 关系主源（known/predicted） |
-| ETCM2 | 2.0（2026-08-22 下载；target/disease 2026-10-09 补爬） | 注册使用（引用 Zhang et al. 2023） | 复方/中成药 + 性味归经补缺 + 成分 ADME + 药材靶点/疾病基因参考表 |
+| ETCM2 | 2.0（2026-08-22 下载；target/disease 2026-10-09 补爬） | 注册使用（引用 Zhang et al. 2023）；⚠️ 站点无公开书面条款，仅分发派生表（2026-12-31 核查见 `docs/licensing/ETCM2/`） | 复方/中成药 + 性味归经补缺 + 成分 ADME + 药材靶点/疾病基因参考表 |
 | TTD | 10.1.01（2024.01.10 冻结；2026-08-22 下载） | **All rights reserved（非开放，仅内部校验，不随包分发）** | 内部交叉验证基准（靶点-疾病/药靶比对；MOA 改由 ChEMBL 提供） |
 | ChEMBL | 37（2026-05，2026-08-22 下载） | CC BY-SA 3.0 | 交叉验证 + ID 补充映射 |
 | **STRING** | v12.0（2026 下载） | **CC BY 4.0**（须署名 Szklarczyk et al. 2023） | **PPI 网络**（随包：`string_ppi_human.parquet`，human physical、combined score ≥ 700、蛋白 ID→HGNC 符号，属派生表） |
