@@ -16,7 +16,7 @@ abstract: >-
   visualisation modules.
 type: software
 version: 0.2.2
-date-released: "2026-10-29"
+date-released: "2026-12-31"
 license: GPL-3.0-only
 doi: "10.5281/zenodo.23688902"
 repository-code: "https://github.com/271705024/tcmnetpharma"
