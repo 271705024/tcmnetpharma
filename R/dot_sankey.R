@@ -71,165 +71,69 @@ dot_sankey <- function(data,
                        dot.width = 0.5,
                        dot.height = 0.63,
                        ...) {
-  # data processing
+  # ★ 2026-12-31 P2 结构收敛（boss go）：绘图/配色/主题/排版收敛到内部核心
+  #   .sankey_dot_core（见 sankey-dot-core.R），本函数只做输入翻译——
+  #   输入校验 + top 截断 + geneID 拆行 + 层序/标签列。
+  dot.lable <- match.arg(dot.lable, c("ID", "Description"))
+
+  # 输入校验与清洗（P1#14/#18 修复语义随收敛保留）
+  need <- c("ID", "Description", "geneID", "p.adjust", "Count", "BgRatio")
   if (isS4(data)) {
-    data <- data@result %>% tidyr::drop_na()
+    data <- data@result
   } else if (is.data.frame(data)) {
-    data <- data %>% tidyr::drop_na()
+    data <- as.data.frame(data)
   } else {
     stop("The data format must be S4 object or data frame.", call. = FALSE)
   }
+  miss <- setdiff(need, colnames(data))
+  if (length(miss) > 0L) {
+    stop("dot_sankey: data is missing required column(s): ",
+         paste(miss, collapse = ", "), call. = FALSE)
+  }
+  data <- tidyr::drop_na(data, dplyr::any_of(need))
+
+  # dot 图数据：top 截断后按 richFactor 降序
   data_dot <- data %>%
     dplyr::slice(1:top) %>%
-    tidyr::drop_na() %>%
+    tidyr::drop_na(dplyr::any_of(need)) %>%
     dplyr::mutate(richFactor = Count / as.numeric(sub("/\\d+", "", BgRatio))) %>%
-    dplyr::arrange(richFactor, descreasing = TRUE) %>%
+    dplyr::arrange(dplyr::desc(richFactor)) %>%
     dplyr::select("ID", "Description", "p.adjust", "Count", "richFactor")
   data_dot$richFactor <- data_dot$richFactor %>% round(digits = 2)
-  # Start drawing Bubble Chart
-  if (dot.lable == "Description") {
-    p1 <- ggplot(
-      data = data_dot,
-      aes(
-        x = richFactor,
-        y = reorder(Description, richFactor)
-      )
-    ) +
-      geom_point(aes(size = Count, color = -log10(p.adjust))) +
-      scale_size_continuous(range = c(2, 6)) +
-      theme_bw() +
-      theme(
-        axis.text.x = element_text(
-          angle = 0, hjust = 0.5, vjust = 0.5,
-          size = dot.text.size, colour = "black"
-        ),
-        axis.text.y = element_text(
-          angle = 0, size = dot.text.size,
-          face = "plain", colour = "black"
-        )
-      ) +
-      theme(axis.title = element_text(
-        margin = margin(10, 5, 0, 0),
-        color = "black",
-        size = dot.text.size
-      )) +
-      scale_colour_distiller(palette = dot.color, direction = -1) +
-      labs(x = "richFactor", y = "") +
-      theme(
-        axis.title = element_text(size = 12),
-        axis.text = element_text(size = 11),
-        axis.text.y = element_blank(),
-        axis.ticks.y = element_blank(),
-        legend.title = element_text(size = 10),
-        legend.text = element_text(size = 8)
-      )
-  } else if (dot.lable == "ID") {
-    p1 <- ggplot(
-      data = data_dot,
-      aes(
-        x = richFactor,
-        y = reorder(Description, richFactor)
-      )
-    ) +
-      geom_point(aes(size = Count, color = -log10(p.adjust))) +
-      scale_size_continuous(range = c(2, 6)) +
-      theme_bw() +
-      theme(
-        axis.text.x = element_text(
-          angle = 0,
-          hjust = 0.5,
-          vjust = 0.5,
-          size = dot.text.size,
-          colour = "black"
-        ),
-        axis.text.y = element_text(
-          angle = 0,
-          size = dot.text.size,
-          face = "plain",
-          colour = "black"
-        )
-      ) +
-      theme(axis.title = element_text(
-        margin = margin(10, 5, 0, 0),
-        color = "black",
-        size = dot.text.size
-      )) +
-      scale_colour_distiller(palette = dot.color, direction = -1) +
-      labs(x = "richFactor", y = "") +
-      theme(
-        axis.title = element_text(size = 12),
-        axis.text = element_text(size = 11),
-        axis.text.y = element_blank(),
-        axis.ticks.y = element_blank(),
-        legend.title = element_text(size = 10),
-        legend.text = element_text(size = 8)
-      )
-  }
 
+  # 流程层数据（make_long 层顺序 = 列顺序：geneID → 通路标签）
   data_sankey <- data %>%
     dplyr::slice(1:top) %>%
     dplyr::mutate(richFactor = Count / as.numeric(sub("/\\d+", "", BgRatio))) %>%
-    dplyr::arrange(richFactor, descreasing = TRUE) %>%
+    dplyr::arrange(dplyr::desc(richFactor)) %>%
     dplyr::select(geneID, dot.lable) %>%
     tidyr::separate_rows(geneID, sep = "/") %>%
     as.data.frame() %>%
     dplyr::distinct()
 
-  df <- data_sankey %>% ggsankey::make_long(colnames(data_sankey))
-  if (dot.lable == "Description") {
-    df$node <- factor(df$node, levels = c(
-      data_sankey$Description %>% unique(),
-      data_sankey$geneID %>% unique()
-    ))
-  } else if (dot.lable == "ID") {
-    df$node <- factor(df$node, levels = c(
-      data_sankey$ID %>% unique(),
-      data_sankey$geneID %>% unique()
-    ))
-  } else {
-    stop('The dot.lable must be "Description" or "ID".', call. = FALSE)
-  }
+  # 节点层序 = 颜色分配顺序（与修复前 levels 顺序一致：标签层在前，基因层在后）
+  id.col <- dot.lable
+  level.order <- c(
+    unique(data_sankey[[id.col]]),
+    unique(data_sankey$geneID)
+  )
 
-  mycol <- cols4all::c4a("rainbow_wh_rd", length(unique(df$node)))
-  mycol2 <- sample(mycol, length(mycol), replace = FALSE)
-
-  p2 <- ggplot(df, aes(
-    x = x,
-    next_x = next_x,
-    node = node,
-    next_node = next_node,
-    fill = node,
-    label = node
-  )) +
-    ggsankey::geom_sankey(
-      flow.alpha = 0.5,
-      node.color = NA,
-      show.legend = FALSE
-    ) +
-    ggsankey::geom_sankey_text(
-      size = sankey.text.size,
-      color = "black",
-      hjust = 1,
-      position = position_nudge(x = -0.05)
-    ) +
-    ggsankey::theme_sankey(base_size = 20) +
-    scale_fill_manual(values = mycol2) +
-    theme(axis.title = element_blank()) +
-    theme(axis.text.x = element_text(
-      size = sankey.x.axis.text.size,
-      hjust = sankey.x.axis.text.position,
-      vjust = 10, colour = "black"
-    ))
-  p3 <- p2 + theme(plot.margin = unit(c(0, dot.position, 0, 0),
-    units = "cm"
-  ))
-  p4 <- cowplot::ggdraw() + cowplot::draw_plot(p3) +
-    cowplot::draw_plot(p1,
-      scale = dot.scale,
-      x = dot.x,
-      y = dot.y,
-      width = dot.width,
-      height = dot.height
-    )
-  return(p4)
+  .sankey_dot_core(
+    flow_df = data_sankey,
+    dot_df = data_dot,
+    label.col = id.col,
+    level.order = level.order,
+    flow.geom = "sankey",
+    flow.text.size = sankey.text.size,
+    x.axis.text.position = sankey.x.axis.text.position,
+    x.axis.text.size = sankey.x.axis.text.size,
+    dot.color = dot.color,
+    dot.position = dot.position,
+    dot.text.size = dot.text.size,
+    dot.scale = dot.scale,
+    dot.x = dot.x,
+    dot.y = dot.y,
+    dot.width = dot.width,
+    dot.height = dot.height
+  )
 }

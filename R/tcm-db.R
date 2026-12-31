@@ -370,10 +370,32 @@
   df
 }
 
+# P2-5（2026-12-31）：包级持久连接缓存。此前每次查询都 dbConnect +
+# shutdown=TRUE 拆毁 DuckDB 实例，resolve_herb 链路一次要开 3-5 个实例，
+# 固定开销占查询耗时大头。改为首查建连、后续复用；dbIsValid 守卫 + 失败
+# 重建一次的自愈（parquet 路径更换/连接陈旧）。连接是内存库扫 parquet，
+# 不落盘无文件锁；callr worker 各自独立进程/namespace，互不干扰。
+.tcm_con_cache <- new.env(parent = emptyenv())
+
 .tcm_query <- function(sql) {
-  con <- .tcm_connect()
-  on.exit(DBI::dbDisconnect(con, shutdown = TRUE))
-  DBI::dbGetQuery(con, sql)
+  con <- NULL
+  if (!is.null(.tcm_con_cache$con) && DBI::dbIsValid(.tcm_con_cache$con)) {
+    con <- .tcm_con_cache$con
+  } else {
+    con <- .tcm_connect()
+    .tcm_con_cache$con <- con
+  }
+  tryCatch(
+    DBI::dbGetQuery(con, sql),
+    error = function(e) {
+      # 自愈：弃用旧连接重建一次再试；仍失败则原样抛给上层
+      .tcm_con_cache$con <- NULL
+      try(DBI::dbDisconnect(con, shutdown = FALSE), silent = TRUE)
+      con2 <- .tcm_connect()
+      .tcm_con_cache$con <- con2
+      DBI::dbGetQuery(con2, sql)
+    }
+  )
 }
 
 # Filter compat table on a column and return the requested columns.
@@ -503,9 +525,17 @@
 }
 
 .tcm_adme_where <- function(OB.value, DL.value, include_missing = TRUE) {
+  # P2-6（2026-12-31）：数值强校验后再拼 SQL。此前 OB/DL 未校验直接
+  # format() 进 SQL —— R API 层传字符（如 "30' OR '1'='1"）可注入，
+  # 传 NA/向量则产出语法错误 SQL。非法输入统一回退默认阈值（与
+  # herb_target/target_herb 的函数默认一致）。
+  ob <- suppressWarnings(as.numeric(OB.value))
+  dl <- suppressWarnings(as.numeric(DL.value))
+  if (length(ob) != 1L || is.na(ob) || !is.finite(ob)) ob <- 30
+  if (length(dl) != 1L || is.na(dl) || !is.finite(dl)) dl <- 0.18
   base <- sprintf("CAST(\"%s\" AS DOUBLE) >= %s AND CAST(\"%s\" AS DOUBLE) >= %s",
-                  .tcm_col_db("OB"), format(OB.value, scientific = FALSE),
-                  .tcm_col_db("DL"), format(DL.value, scientific = FALSE))
+                  .tcm_col_db("OB"), format(ob, scientific = FALSE),
+                  .tcm_col_db("DL"), format(dl, scientific = FALSE))
   if (isTRUE(include_missing)) {
     sprintf("((%s) OR (%s))", base, .tcm_adme_missing_sql())
   } else {

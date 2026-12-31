@@ -85,9 +85,13 @@ degree_plot <- function(data,
     as.data.frame()
   data_sorted <- deg3 %>%
     dplyr::group_by(type) %>%
-    dplyr::slice_max(degree, n = top) %>%
+    # ★ 2026-12-31 修：slice_max 默认 with_ties=TRUE——degree 大量并列时
+    #   "top 10" 实际出 >10 条。改为 FALSE，严格取前 top 条（并列按行序破平）。
+    dplyr::slice_max(degree, n = top, with_ties = FALSE) %>%
     arrange(., type, desc(degree))
-  data_sorted$id <- factor(data_sorted$id, levels = data_sorted$id)
+  # ★ 2026-12-31 修：id 跨类型撞名（如药名与靶点名相同）时 levels 含重复
+  #   值，factor() 直接报 duplicated level values 崩溃。用 unique() 保序去重。
+  data_sorted$id <- factor(data_sorted$id, levels = unique(data_sorted$id))
 
   # Vertical version
   if (plot.set == "vertical") {

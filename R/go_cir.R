@@ -84,13 +84,23 @@ go_cir <- function(
     text.width = 35,
     ...) {
   # data processing
+  # ★ 2026-12-31 修：drop_na() 无列限定——任意辅助列为 NA 都会把整条通路
+  #   静默删掉。限定为绘图必需列。
+  go.need <- c("ID", "Description", "ONTOLOGY", "p.adjust", "Count",
+               "BgRatio", "GeneRatio")
   if (isS4(go.diff)) {
-    go.diff <- go.diff@result %>% tidyr::drop_na()
+    go.diff <- go.diff@result
   } else if (is.data.frame(go.diff)) {
-    go.diff <- go.diff %>% tidyr::drop_na()
+    go.diff <- as.data.frame(go.diff)
   } else {
     stop("The data format must be S4 object or data frame.", call. = FALSE)
   }
+  go.miss <- setdiff(go.need, colnames(go.diff))
+  if (length(go.miss) > 0L) {
+    stop("go_cir: data is missing required column(s): ",
+         paste(go.miss, collapse = ", "), call. = FALSE)
+  }
+  go.diff <- tidyr::drop_na(go.diff, dplyr::any_of(go.need))
   go_enrich <- go.diff %>%
     dplyr::group_by(ONTOLOGY) %>%
     dplyr::slice(1:top) %>%
@@ -98,7 +108,10 @@ go_cir <- function(
       "/\\d+", "",
       BgRatio
     ))) %>%
-    dplyr::distinct(p.adjust, RichFactor, .keep_all = TRUE) %>%
+    # ★ 2026-12-31 修：原 `distinct(p.adjust, RichFactor, .keep_all=TRUE)`
+    #   —— 去重键错位：两条**不同通路**若 p.adjust 与 RichFactor 恰好相同，
+    #   整条被静默删除（数据丢失）。去重键应为 ID（每通路唯一）。
+    dplyr::distinct(ID, .keep_all = TRUE) %>%
     as.data.frame()
   go_enrich$RichFactor <- go_enrich$RichFactor %>% round(digits = 2)
   go_enrich$left <- 0
@@ -128,8 +141,14 @@ go_cir <- function(
   plotdata <- go_enrich %>% drop_na()
   circos.clear()
   circos.par(
-    canvas.xlim = c(-0.2, 1.2),
-    canvas.ylim = c(-1.0, 1.2),
+    # ⚠️ 2026-12-31 修：原 canvas.xlim=c(-0.2,1.2) / canvas.ylim=c(-1.0,1.2)
+    #    跨度不对称（1.4 vs 2.2），装不下五条轨道叠加后的总外径（约 ±1.3）
+    #    → 环被裁/偏移。这正是 cir_plot.R 于 2026-10-23 修掉的同一缺陷
+    #    （见 cir_plot.R 注释与 docs/design-enrich-plot-2026-10-23.md §3），
+    #    本文件当时漏同步。照抄 cir_plot 的对称画布修复。
+    canvas.xlim = c(-1.2, 1.2),
+    canvas.ylim = c(-1.2, 1.2),
+    points.overflow.warning = FALSE,
     clock.wise = TRUE,
     start.degree = 90,
     gap.degree = 0.8,
@@ -137,7 +156,10 @@ go_cir <- function(
   )
   ### The first circle: classification information
   color.selected <- id.color[1:3]
-  color.order <- rep(color.selected, each = top)
+  # ★ 2026-12-31 修：原 `rep(color.selected, each = top)` 假定每本体恰有
+  #   top 条且三本体齐全有序——任一组不足 top 条，扇区底色与图例**错位**
+  #   （不报错，图照出，语义错）。改为按行本体取色，行数无关。
+  color.order <- color.selected[as.integer(plotdata$ONTOLOGY)]
   # Initialize circular plot with any genomic data
   circos.genomicInitialize(
     plotdata[, c(
@@ -216,7 +238,11 @@ go_cir <- function(
   ### Fourth circle: p-value
   plotdata4 <- plotdata[, c("ID", "left", "right", "p.adjust")]
   total.len <- unique(plotdata4$right)
-  plotdata4$p.adjust_neg <- -log10(plotdata4$p.adjust)
+  # ★ 2026-12-31 修：p.adjust=0 时 -log10 → Inf，relative_value 全 Inf，
+  #   colorRamp2 断点失效。下限钳到 .Machine$double.xmin（同 enrich-barplot
+  #   的 double.xmin 方案）。
+  plotdata4$p.adjust_neg <-
+    -log10(pmax(plotdata4$p.adjust, .Machine$double.xmin))
   plotdata4$relative_value <-
     plotdata4$p.adjust_neg / max(plotdata4$p.adjust_neg) * total.len
 
@@ -229,6 +255,9 @@ go_cir <- function(
     }
   }
   p_max <- max(plotdata4$p.adjust_neg) %>% my_ceiling()
+  # ★ 2026-12-31 修：全部 p.adjust=1 时 p_max=0 → colorRamp2(breaks=0:0)
+  #   单断点退化（cir_plot 同坑）。下限抬到 1，保证至少两个断点。
+  p_max <- max(p_max, 1L)
   colorsChoice <- colorRampPalette(p.color)
   color_assign <- colorRamp2(
     breaks = 0:p_max,
@@ -296,21 +325,18 @@ go_cir <- function(
 
   circos.clear()
   # draw legend
+  # ★ 2026-12-31 修：图例同样带 `each = top` 假定——本体行数不足 top 时
+  #   rep 与 plotdata$ONTOLOGY 长度不齐（ Recycling 配对错乱），标签与
+  #   底色错位。改为按本体查表取全称与底色，行数无关。
+  onto.lv <- as.character(unique(plotdata$ONTOLOGY))
+  onto.full <- c(
+    BP = "Biological process",
+    CC = "Cellular component",
+    MF = "Molecular function"
+  )[onto.lv]
   category_legend1 <- ComplexHeatmap::Legend(
-    labels = as.character(unique(
-      paste0(
-        plotdata$ONTOLOGY, ":",
-        rep(
-          c(
-            "Biological process",
-            "Cellular component",
-            "Molecular function"
-          ),
-          each = top
-        )
-      )
-    )),
-    background = color.selected,
+    labels = paste0(onto.lv, ":", onto.full),
+    background = color.selected[match(onto.lv, levels(plotdata$ONTOLOGY))],
     type = "points", pch = NA,
     labels_gp = gpar(fontsize = 8),
     grid_height = unit(0.5, "cm"),

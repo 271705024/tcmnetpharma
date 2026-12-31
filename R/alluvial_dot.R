@@ -68,160 +68,61 @@ alluvial_dot <- function(data,
                          dot.width = 0.48,
                          dot.height = 1.33,
                          ...) {
-  options(digits = 2) # Set to two digits after the decimal point
+  # ★ 2026-12-31 P2 结构收敛（boss go）：绘图/配色/主题/排版收敛到内部核心
+  #   .sankey_dot_core（见 sankey-dot-core.R），本函数只做输入翻译。
+  #   历史缺陷（options 泄漏、descreasing 拼写、随机配色、molecule 分支
+  #   NULL）随收敛只保留一份实现。
+  dot.lable <- match.arg(dot.lable, c("ID", "Description"))
+  molecule.lable <- match.arg(molecule.lable, c("molecule", "molecule_id"))
+
+  # dot 图数据：p 越小越靠前
   data_kegg <- data %>%
     dplyr::select("ID", "Description", "p.adjust", "Count", "richFactor") %>%
     distinct() %>%
-    arrange(p.adjust, descreasing = TRUE)
+    arrange(p.adjust)
   data_kegg$richFactor <- data_kegg$richFactor %>% round(2)
-  # bubble chart
-  if (dot.lable == "Description") {
-    p1 <- ggplot(
-      data = data_kegg,
-      aes(
-        x = richFactor,
-        y = stats::reorder(Description, richFactor)
-      )
-    ) +
-      geom_point(aes(size = Count, color = -log10(p.adjust))) +
-      scale_size_continuous(range = c(2, 6)) +
-      theme_bw() +
-      theme(
-        axis.text.x = element_text(
-          size = dot.text.size,
-          colour = "black",
-          vjust = 1
-        ),
-        axis.text.y = element_text(
-          size = dot.text.size,
-          colour = "black",
-          hjust = 1
-        )
-      ) +
-      scale_colour_distiller(palette = dot.color, direction = -1) +
-      labs(x = "richFactor", y = "") +
-      theme_bw() +
-      theme(
-        axis.title = element_text(size = 12),
-        axis.text = element_text(size = 11),
-        axis.text.y = element_blank(),
-        axis.ticks.y = element_blank(),
-        legend.title = element_text(size = 10),
-        legend.text = element_text(size = 8)
-      )
-  } else if (dot.lable == "ID") {
-    p1 <- ggplot(
-      data = data_kegg,
-      aes(
-        x = richFactor,
-        y = stats::reorder(ID, richFactor)
-      )
-    ) +
-      geom_point(aes(size = Count, color = -log10(p.adjust))) +
-      scale_size_continuous(range = c(2, 6)) +
-      theme_bw() +
-      theme(
-        axis.text.x = element_text(
-          size = dot.text.size,
-          colour = "black",
-          vjust = 1
-        ),
-        axis.text.y = element_text(
-          size = dot.text.size,
-          colour = "black",
-          hjust = 1
-        )
-      ) +
-      scale_colour_distiller(palette = dot.color, direction = -1) +
-      labs(x = "richFactor", y = "") +
-      theme_bw() +
-      theme(
-        axis.title = element_text(size = 12),
-        axis.text = element_text(size = 11),
-        axis.text.y = element_blank(),
-        axis.ticks.y = element_blank(),
-        legend.title = element_text(size = 10),
-        legend.text = element_text(size = 8)
-      )
-  }
 
+  # molecule 列存在且被选中才用之，否则回退 molecule_id（P0#9 修复语义）。
+  # ★ 2026-12-31 锚点测试发现：此前 mol.col 判的是 select **之后**的
+  #   data_sankey——molecule 列早被 select 丢弃，检查恒 FALSE，分支
+  #   永远回退 molecule_id，molecule.lable="molecule" 形同虚设。
+  #   改为先在原始 data 上判列，再按判得列 select。
+  mol.col <- if (molecule.lable == "molecule" &&
+                 "molecule" %in% colnames(data)) {
+    "molecule"
+  } else {
+    "molecule_id"
+  }
   data_sankey <- data %>%
-    arrange(richFactor, descreasing = FALSE) %>%
-    dplyr::select(herb, molecule_id, target, dot.lable) %>%
+    arrange(richFactor) %>%
+    dplyr::select(herb, dplyr::all_of(mol.col), target, dot.lable) %>%
     as.data.frame() %>%
     distinct()
 
-  df <- data_sankey %>% ggsankey::make_long(colnames(data_sankey))
+  id.col <- if (dot.lable == "ID") "ID" else "Description"
+  level.order <- c(
+    unique(data_sankey[[id.col]]),
+    unique(data_sankey$target),
+    unique(data_sankey[[mol.col]]),
+    unique(data_sankey$herb)
+  )
 
-  if (dot.lable == "Description" && molecule.lable == "molecule_id") {
-    df$node <- factor(df$node, levels = c(
-      data_sankey$Description %>% unique(),
-      data_sankey$target %>% unique(),
-      data_sankey$molecule_id %>% unique(),
-      data_sankey$herb %>% unique()
-    ))
-  } else if (dot.lable == "ID" && molecule.lable == "molecule_id") {
-    df$node <- factor(df$node, levels = c(
-      data_sankey$ID %>% unique(),
-      data_sankey$target %>% unique(),
-      data_sankey$molecule_id %>% unique(),
-      data_sankey$herb %>% unique()
-    ))
-  } else if (dot.lable == "Description" && molecule.lable == "molecule") {
-    df$node <- factor(df$node, levels = c(
-      data_sankey$Description %>% unique(),
-      data_sankey$target %>% unique(),
-      data_sankey$molecule_id %>% unique(),
-      data_sankey$herb %>% unique()
-    ))
-  } else if (dot.lable == "ID" && molecule.lable == "molecule") {
-    df$node <- factor(df$node, levels = c(
-      data_sankey$ID %>% unique(),
-      data_sankey$target %>% unique(),
-      data_sankey$molecule %>% unique(),
-      data_sankey$herb %>% unique()
-    ))
-  }
-
-  # color settings
-  mycol <- cols4all::c4a("rainbow_wh_rd", length(unique(df$node)))
-  mycol2 <- sample(mycol, length(mycol))
-
-  # Sankey diagram
-  p2 <- ggplot(df, aes(
-    x = x,
-    next_x = next_x,
-    node = node,
-    next_node = next_node,
-    fill = node,
-    label = node
-  )) +
-    ggsankey::geom_alluvial(
-      flow.alpha = 0.5,
-      node.color = NA,
-      show.legend = FALSE
-    ) +
-    ggsankey::geom_alluvial_text(
-      size = alluvial.text.size,
-      color = "black",
-      hjust = 1,
-      position = position_nudge(x = -0.05)
-    ) +
-    theme_sankey(base_size = 20) +
-    scale_fill_manual(values = mycol2) +
-    theme(axis.title = element_blank()) +
-    theme(axis.text.x = element_text(
-      size = alluvial.x.axis.text.size,
-      hjust = alluvial.x.axis.text.position,
-      vjust = 10, colour = "black"
-    ))
-  p3 <- p2 + theme(plot.margin = unit(c(0, dot.position, 0, 0), units = "cm"))
-  cowplot::ggdraw() +
-    cowplot::draw_plot(p3) +
-    cowplot::draw_plot(p1,
-      scale = dot.scale,
-      x = dot.x, y = dot.y,
-      width = dot.width,
-      height = dot.height
-    )
+  .sankey_dot_core(
+    flow_df = data_sankey,
+    dot_df = data_kegg,
+    label.col = id.col,
+    level.order = level.order,
+    flow.geom = "alluvial",
+    flow.text.size = alluvial.text.size,
+    x.axis.text.position = alluvial.x.axis.text.position,
+    x.axis.text.size = alluvial.x.axis.text.size,
+    dot.color = dot.color,
+    dot.position = dot.position,
+    dot.text.size = dot.text.size,
+    dot.scale = dot.scale,
+    dot.x = dot.x,
+    dot.y = dot.y,
+    dot.width = dot.width,
+    dot.height = dot.height
+  )
 }

@@ -79,6 +79,13 @@ cir_plot <- function(data,
   } else {
     stop("The data format must be S4 object or data frame.", call. = FALSE)
   }
+  # ★ 2026-12-31 修：缺列时间接崩在深处，报错不定位。显式校验必需列。
+  need <- c("ID", "Description", "p.adjust", "Count", "BgRatio", "GeneRatio")
+  miss <- setdiff(need, colnames(enrich.res))
+  if (length(miss) > 0L) {
+    stop("cir_plot: data is missing required column(s): ",
+         paste(miss, collapse = ", "), call. = FALSE)
+  }
   enrich.res$left <- 0
   enrich.res$this_pathway_gene <- enrich.res$BgRatio %>%
     sapply(function(x) {
@@ -106,7 +113,16 @@ cir_plot <- function(data,
     dplyr::arrange(dplyr::desc(richFactor))
   enrich.res$richFactor <- enrich.res$richFactor %>% round(digits = 2)
   rownames(enrich.res) <- enrich.res$ID
-  enrich.res <- enrich.res[1:top, ] %>% drop_na()
+  # ★ 2026-12-31 修：top 无守卫——top > nrow 时 `[1:top, ]` 用 NA 行补齐
+  #   （此处虽有 drop_na 兜底删行，但语义仍是「有多少给多少」更正确）。
+  #   同 pathway_ccplot.R:87 的修复。
+  top <- min(as.integer(top), nrow(enrich.res))
+  if (top < 1L) {
+    stop("`top` must be >= 1.", call. = FALSE)
+  }
+  # ★ 2026-12-31 修：drop_na() 无列限定，限定为绘图必需列。
+  enrich.res <- enrich.res[seq_len(top), ] %>%
+    tidyr::drop_na(dplyr::any_of(need))
 
   # start drawing
   plotdata <- enrich.res
@@ -208,7 +224,10 @@ cir_plot <- function(data,
   # The fourth circle: p.adjust value
   plotdata4 <- plotdata[, c("ID", "left", "right", "p.adjust")]
   total.len <- unique(plotdata4$right)
-  plotdata4$p.adjust_neg <- -log10(plotdata4$p.adjust)
+  # ★ 2026-12-31 修：p.adjust=0 时 -log10 → Inf，relative_value 全 Inf。
+  #   下限钳到 double.xmin（同 enrich-barplot 的方案）。
+  plotdata4$p.adjust_neg <-
+    -log10(pmax(plotdata4$p.adjust, .Machine$double.xmin))
   plotdata4$relative_value <-
     plotdata4$p.adjust_neg / max(plotdata4$p.adjust_neg) * total.len
 
@@ -221,6 +240,9 @@ cir_plot <- function(data,
     }
   }
   p_max <- max(plotdata4$p.adjust_neg) %>% my_ceiling()
+  # ★ 2026-12-31 修：全部 p.adjust=1 时 p_max=0 → colorRamp2(breaks=0:0)
+  #   单断点退化。下限抬到 1，保证至少两个断点（同 go_cir 修复）。
+  p_max <- max(p_max, 1L)
   colorsChoice <- grDevices::colorRampPalette(p.color)
   color_assign <- colorRamp2(
     breaks = 0:p_max,

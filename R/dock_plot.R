@@ -49,6 +49,9 @@ dock_plot <- function(data,
                       legend.mid = -2,
                       legend.width = 0.5,
                       legend.height = 5, ...) {
+  # ★ 2026-12-31 修：shape 非法取值原先无 else 分支，静默返回 NULL（图
+  #   不出也不报错）。补枚举守卫。
+  shape <- match.arg(shape, c("square", "circle"))
   # remove rownames
   remove.rownames <- function(x) {
     stopifnot(is.data.frame(x))
@@ -159,7 +162,9 @@ dock_plot <- function(data,
         panel.border = element_rect(
           fill = NA,
           color = "grey80",
-          size = 1,
+          # ★ 2026-12-31 修：ggplot2 4.0 起 `size` 已更名 `linewidth`，旧名
+          #   被静默忽略、边框消失（同 net-style-layer.R 记载的坑）。
+          linewidth = 1,
           linetype = "solid"
         )
       ) +

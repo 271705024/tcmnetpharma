@@ -92,8 +92,16 @@ venn_plot <- function(data,
     df2[[i]] <- df[[i]]$gene
   }
   names(df2) <- database
+  # ★ 2026-12-31 修：type 非法取值（如 3、"v"）原先无 else 分支，静默返回
+  #   NULL；且 type=1 而来源超过 ggvenn 上限（5 集合）时必崩。补枚举守卫
+  #   + 集合数上限检查。
+  type <- as.integer(match.arg(as.character(type), c("1", "2")))
+  if (type == 1L && length(database) > 5L) {
+    stop("venn_plot: type = 1 (Venn) supports at most 5 sources, got ",
+         length(database), ". Use type = 2 (UpSet) instead.", call. = FALSE)
+  }
   # draw a between-sample Venn diagram
-  if (type == 1) {
+  if (type == 1L) {
     color_set <- set.color[seq_along(database)]
     df2 %>% ggvenn::ggvenn(
       show_percentage = TRUE,
@@ -108,7 +116,7 @@ venn_plot <- function(data,
       set_name_color = color_set
     ) +
       scale_x_continuous(expand = expansion(mult = 0.2))
-  } else if (type == 2) {
+  } else if (type == 2L) {
     # draw a third Venn diagram
     data2 <- data %>%
       dplyr::group_by(gene, source) %>%

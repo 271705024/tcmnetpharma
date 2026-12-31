@@ -95,6 +95,20 @@ tcm_sankey <- function(data_sankey,
     }
   }
 
+  # ---- 层列守卫（2026-12-31，P1）----
+  # 原实现把 data_sankey 的**所有列**都当作层：输入多带一列数值列（如
+  # score/degree）就会多出一层幽灵节点，连线与配色全被带偏。层节点本质
+  # 是分类标签，限定为非数值列；不足两列直接报错。
+  if (!is.data.frame(data_sankey)) {
+    stop("tcm_sankey: `data_sankey` must be a data.frame.", call. = FALSE)
+  }
+  layer.cols <- names(data_sankey)[!vapply(data_sankey, is.numeric, logical(1))]
+  if (length(layer.cols) < 2L) {
+    stop("tcm_sankey: need at least 2 non-numeric layer columns, got: ",
+         paste(layer.cols, collapse = ", "), call. = FALSE)
+  }
+  data_sankey <- data_sankey[, layer.cols, drop = FALSE]
+
   # color settings
   df <- data_sankey %>%
         as.data.frame()%>%

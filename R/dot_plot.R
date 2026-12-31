@@ -58,9 +58,24 @@ dot_plot <- function(data,
   #   验证见 `tests/xuanfuhua-2026-09-21/output`（4 张 top 驱动图均 rows=15）。
   if (isS4(data)) data <- data@result
   data <- as.data.frame(data)
+  # ★ 2026-12-31 修：缺列时间接崩在深处的 `Count not found`，报错不定位。
+  #   显式校验必需列，缺哪列报哪列。
+  need <- c("Description", "p.adjust", "Count", "BgRatio")
+  miss <- setdiff(need, colnames(data))
+  if (length(miss) > 0L) {
+    stop("data is missing required column(s): ",
+         paste(miss, collapse = ", "), call. = FALSE)
+  }
+  # ★ 2026-12-31 修：top 截断前不排序——data.frame 输入按原始行序截前 N，
+  #   "top 15" 语义随输入行序漂移（S4 输入侥幸正确）。先按 p.adjust 升序
+  #   （并列时 Count 大者优先）再截断，与 bar_plot 的排序口径一致。
+  data <- data[order(data$p.adjust, -data$Count), , drop = FALSE]
   if (!is.null(top) && is.finite(top) && top > 0 && nrow(data) > top) {
     data <- data[seq_len(top), , drop = FALSE]
   }
+  # ★ 2026-12-31 修：p.adjust=0 时 log10 色标出 -Inf，点被静默丢。下限钳到
+  #   double.xmin（同 enrich-barplot 的方案）。
+  data$p.adjust <- pmax(data$p.adjust, .Machine$double.xmin)
   # Rich Factor
   data2 <- dplyr::mutate(data,
                          richFactor = Count / as.numeric(sub(
@@ -68,10 +83,18 @@ dot_plot <- function(data,
                            BgRatio
                          ))
   )
+  # ★ 2026-12-31 修：Description 撞名时 factor levels 重复会崩（同 bar_plot
+  #   2026-12-31 修复），先按 Description 去重（data 已排序，保最显著一条）。
+  data2 <- data2[!duplicated(data2$Description), , drop = FALSE]
+  # ★ 2026-12-31 修：`reorder()` 写在 `aes()` 内 + 末尾 `scale_y_discrete()`
+  #   —— 双 y 标度，后者可能被静默覆盖（同 bar_plot E4 注释记载的坑）。
+  #   改为预处理 factor，保持单一标度，顺序无歧义。
+  data2$Description <- factor(
+    data2$Description,
+    levels = rev(data2$Description[order(data2$richFactor)])
+  )
   # ggplot2 plotting
-  p <- ggplot(data2,
-              aes(richFactor, stats::reorder(Description, richFactor))
-  ) +
+  p <- ggplot(data2, aes(richFactor, Description)) +
     geom_point(aes(color = p.adjust, size = Count)) +
     scale_color_gradientn(
       colours = RColorBrewer::brewer.pal(8, color),

@@ -72,12 +72,25 @@ bar_plot <- function(data,
   # data processing
   sort.by <- match.arg(sort.by)
   if (isS4(data)) {
-    data <- data@result %>% tidyr::drop_na()
+    data <- data@result
   } else if (is.data.frame(data)) {
-    data <- data %>% tidyr::drop_na()
+    data <- as.data.frame(data)
   } else {
     stop("The data format must be S4 object or data frame.", call. = FALSE)
   }
+  # ★ 2026-12-31 修：缺列时间接崩在深处，报错不定位。显式校验必需列。
+  need <- c("Description", "p.adjust", "Count", "BgRatio")
+  miss <- setdiff(need, colnames(data))
+  if (length(miss) > 0L) {
+    stop("bar_plot: data is missing required column(s): ",
+         paste(miss, collapse = ", "), call. = FALSE)
+  }
+  # ★ 2026-12-31 修：drop_na() 无列限定——任意辅助列（如 KEGG 输入残留的
+  #   ONTOLOGY 列）为 NA 都会把整条通路静默删掉。限定为绘图必需列。
+  data <- tidyr::drop_na(data, dplyr::any_of(need))
+  # ★ 2026-12-31 修：p.adjust=0 时 log10 色标出 -Inf，fill 被静默丢。下限
+  #   钳到 double.xmin（同 enrich-barplot 的方案）。
+  data$p.adjust <- pmax(data$p.adjust, .Machine$double.xmin)
   # Ordering.
   #
   # ## ★ E4 修复（2026-09-21）：排序硬编码为 Count → 无法突出最显著条目
@@ -107,6 +120,14 @@ bar_plot <- function(data,
   # 根因 —— 在 `aes()` 里调 `reorder()` 会创建第二个 y 标度，触发
   #   `Scale for y is already present` 警告，并**静默覆盖**下方的 `scale_y_discrete()`。
   # 方案 —— 改为显式设定 `factor(levels=...)`，保持单一标度，顺序无歧义。
+  #
+  # ## ★ 2026-12-31 修：Description 跨来源撞名 → factor 崩溃
+  # 根因 —— 输入混入多本体（如 enrichGO ont="ALL" 的 BP/CC/MF）时，同名
+  #   Description 出现多行，`factor(levels = rev(...))` 直接报
+  #   `factor level duplicated` 崩溃（go_lollipop 文档已列为同类坑，此处漏同步）。
+  # 方案 —— data 已按 sort.by 排序，同 Description 只保留第一条（最显著），
+  #   再构造 factor；levels 严格唯一。
+  data2 <- data2[!duplicated(data2$Description), , drop = FALSE]
   ord <- order(if (sort.by == "p.adjust") data2$p.adjust else -data2$Count)
   data2$Description <- factor(data2$Description,
                               levels = rev(data2$Description[ord]))

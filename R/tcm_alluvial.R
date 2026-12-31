@@ -34,10 +34,24 @@ tcm_alluvial <- function(data,
                          text.position = 0,
                          axis.text.x.size = 12,
                          ...) {
+  # ★ 2026-12-31 修：所有列都被当层——输入多带一列数值列（如 score）就会
+  #   多出一层幽灵节点。层节点本质是分类标签，限定为非数值列；实际绘图
+  #   数据与配色计数用同一份列集，保证层与颜色一一对应。
+  if (!is.data.frame(data)) {
+    stop("tcm_alluvial: `data` must be a data.frame.", call. = FALSE)
+  }
+  layer.cols <- names(data)[!vapply(data, is.numeric, logical(1))]
+  if (length(layer.cols) < 2L) {
+    stop("tcm_alluvial: need at least 2 non-numeric layer columns, got: ",
+         paste(layer.cols, collapse = ", "), call. = FALSE)
+  }
+  data <- data[, layer.cols, drop = FALSE]
   # color settings
   df <- data %>% as.data.frame()%>% make_long(colnames(data))
   mycol <- cols4all::c4a("rainbow_wh_rd", length(unique(df$node)))
-  mycol2 <- sample(mycol, length(mycol), replace = FALSE)
+  # ★ 2026-12-31 修：原 `sample(mycol, ...)` 随机打乱配色，不可复现。
+  #   改为确定性分配（同 tcm_sankey.R 2026-10-22 的修复）。
+  mycol2 <- mycol
   # alluvial diagram
   p <- do.call(rbind, apply(data, 1, function(x) {
     data.frame(
@@ -47,8 +61,8 @@ tcm_alluvial <- function(data,
     )
   })) %>%
     dplyr::mutate(
-      x = factor(x, names(data)),
-      next_x = factor(next_x, names(data))
+      x = factor(x, layer.cols),
+      next_x = factor(next_x, layer.cols)
     ) %>%
     ggplot(aes(
       x = x,

@@ -55,12 +55,23 @@ pathway_cirplot <- function(data,
                             text.size = 0.6,
                             color = "RdBu", ...) {
   # data processing
+  # ★ 2026-12-31 修：drop_na() 无列限定——任意辅助列为 NA 都会把整条通路
+  #   静默删掉。限定为绘图相关列（any_of：两列精简输入时不报错）。
   if (isS4(data)) {
-    data <- data@result %>% tidyr::drop_na()
+    data <- data@result
   } else if (is.data.frame(data)) {
-    data <- data %>% tidyr::drop_na()
+    data <- as.data.frame(data)
   } else {
     stop("The data format must be S4 object or data frame.", call. = FALSE)
+  }
+  data <- tidyr::drop_na(data, dplyr::any_of(c("ID", "Description", "geneID")))
+  # ★ 2026-12-31 修：`top` 无守卫——top > nrow 时 `data[1:top, ]` 会用 NA 行
+  #   补齐，NA 幽灵 sector 一路流进 chordDiagram（而非报错）。取二者较小值，
+  #   使语义与调用者直觉一致。同 pathway_ccplot.R:87 的修复（该处已修，
+  #   本文件漏同步）。
+  top <- min(as.integer(top), nrow(data))
+  if (top < 1L) {
+    stop("`top` must be >= 1.", call. = FALSE)
   }
   if (all(c("ID", "Description", "geneID") %in% colnames(data))) {
     df <- separate_rows(data[1:top, ], geneID, sep = "/") %>%

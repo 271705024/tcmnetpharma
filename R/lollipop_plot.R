@@ -53,12 +53,28 @@ lollipop_plot <- function(data,
                           text.width = 35, ...) {
   # data processing
   if (isS4(data)) {
-    data <- data@result %>% tidyr::drop_na()
+    data <- data@result
   } else if (is.data.frame(data)) {
-    data <- data %>% tidyr::drop_na()
+    data <- as.data.frame(data)
   } else {
     stop("The data format must be S4 object or data frame.", call. = FALSE)
   }
+  # ★ 2026-12-31 修：缺列时间接崩在深处的 `Count not found`，报错不定位。
+  #   显式校验必需列，缺哪列报哪列。
+  need <- c("Description", "p.adjust", "Count", "BgRatio")
+  miss <- setdiff(need, colnames(data))
+  if (length(miss) > 0L) {
+    stop("lollipop_plot: data is missing required column(s): ",
+         paste(miss, collapse = ", "), call. = FALSE)
+  }
+  # ★ 2026-12-31 修：drop_na() 无列限定——任意辅助列为 NA 都会把整条通路
+  #   静默删掉。限定为绘图必需列。
+  data <- tidyr::drop_na(data, dplyr::any_of(need))
+  # ★ 2026-12-31 修：top 截断前先按 p.adjust 升序（并列时 Count 大者优先），
+  #   "top" 语义不随输入行序漂移。p.adjust=0 时钳到 double.xmin，防 log10
+  #   色标 -Inf 静默丢点。
+  data <- data[order(data$p.adjust, -data$Count), , drop = FALSE]
+  data$p.adjust <- pmax(data$p.adjust, .Machine$double.xmin)
   data2 <- dplyr::mutate(data,
     richFactor = Count / as.numeric(sub(
       "/\\d+", "",
@@ -66,11 +82,18 @@ lollipop_plot <- function(data,
     ))
   ) %>% dplyr::slice(1:top)
   data2$richFactor <- data2$richFactor %>% round(digits = 2)
+  # ★ 2026-12-31 修：Description 撞名时 factor levels 重复会崩（同 bar_plot
+  #   2026-12-31 修复），先按 Description 去重（data 已排序，保最显著一条）。
+  data2 <- data2[!duplicated(data2$Description), , drop = FALSE]
+  # ★ 2026-12-31 修：`reorder()` 写在 `aes()` 内 + 末尾 `scale_y_discrete()`
+  #   —— 双 y 标度，后者可能被静默覆盖（同 bar_plot E4 注释记载的坑）。
+  #   改为预处理 factor，保持单一标度。
+  data2$Description <- factor(
+    data2$Description,
+    levels = rev(data2$Description[order(data2$richFactor)])
+  )
   # ggplot2 plotting
-  p <- ggplot(
-    data2,
-    aes(richFactor, stats::reorder(Description, richFactor))
-  ) +
+  p <- ggplot(data2, aes(richFactor, Description)) +
     geom_segment(aes(xend = 0, yend = Description)) +
     geom_point(aes(color = p.adjust, size = Count)) +
     scale_color_gradientn(

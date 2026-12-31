@@ -54,11 +54,27 @@ bubble_plot <- function(data,
   } else {
     stop("The data format must be S4 object or data frame.", call. = FALSE)
   }
+  # ★ 2026-12-31 修：缺列时间接崩在深处，报错不定位。显式校验必需列。
+  need <- c("Description", "p.adjust", "Count")
+  miss <- setdiff(need, colnames(data))
+  if (length(miss) > 0L) {
+    stop("bubble_plot: data is missing required column(s): ",
+         paste(miss, collapse = ", "), call. = FALSE)
+  }
 
   kk.se <- subset(data, p.adjust <= padjust)
-  kk.se$logP <- -log10(kk.se$p.adjust)
+  # ★ 2026-12-31 修：p.adjust=0 时 -log10 → Inf，xlim/geom 静默丢点。
+  #   下限钳到 double.xmin（同 enrich-barplot 的方案）。
+  kk.se$logP <- -log10(pmax(kk.se$p.adjust, .Machine$double.xmin))
   kk.se <- kk.se %>% dplyr::arrange(desc(logP))
-  kk.se <- kk.se[1:top, ] %>% drop_na()
+  # ★ 2026-12-31 修：top 无守卫——top > nrow 时 `[1:top, ]` 用 NA 行补齐
+  #   （此处 drop_na 会兜底删行，但语义应为「有多少给多少」）。
+  top <- min(as.integer(top), nrow(kk.se))
+  if (top < 1L) {
+    stop("`top` must be >= 1 (no rows left after p.adjust filtering).",
+         call. = FALSE)
+  }
+  kk.se <- kk.se[seq_len(top), ] %>% drop_na(dplyr::any_of(need))
   col_bar2 <- colorRampPalette(brewer.pal(8, color))(length(kk.se$Description))
   names(col_bar2) <- kk.se$Description
 
