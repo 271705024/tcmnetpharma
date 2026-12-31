@@ -13,7 +13,7 @@ tcmnetpharma 数据来源与许可
 TCMSP             2026-08 抓取        ODbL              Ru et al. (2014) J Cheminform
 HERB 2.0          2024-11 更新        公开下载           Fang et al. (2021) Nucleic Acids Res
 BATMAN-TCM 2.0    2.0                 公开下载           Liu et al. (2024)
-ETCM2             2.0                 注册使用           Zhang et al. (2023)
+ETCM2             2.0                 注册使用†          Zhang et al. (2023)
 ChEMBL            37 (2026-05)        CC BY-SA 3.0      EMBL-EBI ChEMBL；引用见官方文档
 STRING            v12.0               CC BY 4.0         Szklarczyk et al. (2023) NAR 51:D638
 TRRUST            v2                  CC BY-SA 4.0      Han et al. (2018) Nucleic Acids Res
@@ -26,6 +26,11 @@ Gene Ontology     3.23.x              CC BY 4.0         GO Consortium / Ashburne
 * SymMap：数据库站点未明示使用条款，原文发表于 Nucleic Acids Research（该文为 CC BY-NC 4.0）。
   本软件随包分发其**疾病本体映射与拉丁药名交叉引用**的派生结果，**仅限学术研究使用**；
   商业用途请先联系原作者取得授权。
+
+† ETCM2：站点需注册后使用，**未公开独立的使用/再分发条款**（2026-12-31 核查：注册页勾选的
+  「Terms and conditions」链接指向 CMNPD 项目条款页，并非 ETCM2 条款；站点 Help 内容为空）。
+  本软件仅随包分发经键标准化与跨源合并的派生表；如需再分发书面许可，请联系通讯作者
+  hyxu@icmm.ac.cn。详细核查记录见项目仓库 docs/licensing/ETCM2/。
 
 
 二、不随包分发的来源
@@ -74,3 +79,16 @@ Gene Ontology     3.23.x              CC BY 4.0         GO Consortium / Ashburne
 -------
 本软件与数据仅供科学研究与教学使用，不构成任何医疗、诊断或用药建议；
 按「现状」提供，不对完整性、准确性作明示或默示担保。
+
+
+六、许可如何叠加（一次说清）
+--------------------------
+本分发包不是单一许可，而是按层叠加；二次分发、公司或机构内部工具集成时请逐层核对，
+不要只看 LICENSE.txt：
+- 软件代码（R 包与启动器）：GPL-3（全文见 LICENSE.txt）
+- 内嵌 R 运行时与随附 R 包：GPL-3 / 各自许可（见 runtime/R/doc/COPYING 与各包目录）
+- 运行时数据：CC BY-NC-SA 4.0（非商业 + 相同方式共享；DOI 10.5281/zenodo.23681366）
+  · TCMSP 派生部分另受 ODbL 约束，ODbL 在该部分优先
+  · 各上游派生表的署名义务与特别说明见上表（ETCM2 †、SymMap *）
+- 一句话：代码可自由使用、修改、再分发（GPL-3）；数据限非商业用途，再分发须保留署名
+  并以同一许可共享；把数据嵌入商业产品或付费服务不在授权范围内。
