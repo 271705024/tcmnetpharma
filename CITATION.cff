@@ -15,7 +15,7 @@ abstract: >-
   redistributed. The package provides network, enrichment and module
   visualisation modules.
 type: software
-version: 0.2.1
+version: 0.2.2
 date-released: "2026-10-29"
 license: GPL-3.0-only
 doi: "10.5281/zenodo.23688902"

@@ -62,3 +62,7 @@ inst/BUILD-INFO.txt
 # --- 测试期 R 默认设备产物（testthat 里 ggplotGrob/绘图未开设备时落盘）---
 Rplots.pdf
 tests/testthat/Rplots.pdf
+
+# --- Python 编译缓存（inst/app/tests 有 .py 契约测试，运行即生成）---
+__pycache__/
+*.pyc

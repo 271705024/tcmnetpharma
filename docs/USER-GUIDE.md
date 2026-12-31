@@ -41,7 +41,7 @@
 
 ```r
 # R 源码包安装前先在源码根目录执行 Rscript tools/fetch-data.R 拉取外置数据
-install.packages("tcmnetpharma_0.2.1.tar.gz", repos = NULL, type = "source")
+install.packages("tcmnetpharma_0.2.2.tar.gz", repos = NULL, type = "source")
 library(tcmnetpharma)
 
 # 查「甘草」的成分-靶点

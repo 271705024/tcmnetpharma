@@ -1,0 +1,4 @@
+Package: tcmnetpharmaApp
+Version: 0.2.1
+AppName: tcmnetpharma
+Imports: tcmnetpharma

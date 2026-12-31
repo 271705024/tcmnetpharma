@@ -1,0 +1,76 @@
+tcmnetpharma 数据来源与许可
+==========================
+本软件随包分发的是**经筛选、键标准化与跨源合并的派生数据**，不是任何上游数据库的原始文件。
+使用时须遵守下列各源的许可条款并保留署名；本软件的分发许可见 LICENSE.txt。
+
+数据版本：TCMNP_1.3.0_2026-10-21　｜　数据集 DOI：10.5281/zenodo.23681366（CC BY-NC-SA 4.0）
+
+
+一、随包分发的来源（须署名）
+--------------------------
+数据源            版本                许可              署名要求
+------------------------------------------------------------------------------
+TCMSP             2026-08 抓取        ODbL              Ru et al. (2014) J Cheminform
+HERB 2.0          2024-11 更新        公开下载           Fang et al. (2021) Nucleic Acids Res
+BATMAN-TCM 2.0    2.0                 公开下载           Liu et al. (2024)
+ETCM2             2.0                 注册使用           Zhang et al. (2023)
+ChEMBL            37 (2026-05)        CC BY-SA 3.0      EMBL-EBI ChEMBL；引用见官方文档
+STRING            v12.0               CC BY 4.0         Szklarczyk et al. (2023) NAR 51:D638
+TRRUST            v2                  CC BY-SA 4.0      Han et al. (2018) Nucleic Acids Res
+Open Targets      25.06               CC0 1.0           Ochoa et al. (2023) Nature Genetics
+SymMap            V2.0                未明示*           Wu et al. (2019) Nucleic Acids Res
+WikiPathways      20261010            CC0（公有领域）    无需署名，鼓励引用 Martens et al. (2021)
+Reactome          2026-09-05          CC BY 4.0         Gillespie et al. (2022) NAR
+Gene Ontology     3.23.x              CC BY 4.0         GO Consortium / Ashburner et al. (2000)
+
+* SymMap：数据库站点未明示使用条款，原文发表于 Nucleic Acids Research（该文为 CC BY-NC 4.0）。
+  本软件随包分发其**疾病本体映射与拉丁药名交叉引用**的派生结果，**仅限学术研究使用**；
+  商业用途请先联系原作者取得授权。
+
+
+二、不随包分发的来源
+------------------
+- TTD（Therapeutic Target Database）：All rights reserved。仅用于开发期内部交叉校验，
+  **不在软件或数据集中分发**。需要 TTD 数据请自行申请使用。
+- KEGG：版权归 Kanehisa Laboratories。学术自用可免费访问，但**随软件再分发需另行授权**，
+  故本软件不携带任何 KEGG 数据。需要 KEGG 富集时请联网自行获取
+  （如 clusterProfiler::enrichKEGG()），返回值可直接用于本软件的可视化。
+- 《中国药典》2025 年版：仅作命名与性味归经的口径参照，**不打包、不重分发**。
+
+
+三、为什么是「非商业 + 相同方式共享」（CC BY-NC-SA 4.0）
+------------------------------------------------------
+两项限制各有上游依据，不是我们额外加码：
+
+- **非商业（NC）**：上游 SymMap 仅限学术使用、其论文为 CC BY-NC 4.0；
+  在此授予商业使用权，等于给出我们并未获得的授权。
+- **相同方式共享（SA）**：上游 TCMSP 为 ODbL、ChEMBL 为 CC BY-SA 3.0，
+  两者都带互惠（reciprocal）义务。
+
+因此：
+
+- 你可以自由使用、修改、再分发本数据集，**限非商业用途**；
+- 但**再分发（含修改版）时必须**：① 保留上述全部署名；② 以 CC BY-NC-SA 4.0 许可分发；
+  ③ 说明你做过哪些修改；
+- **商业使用需逐源取得授权**（尤其 SymMap 与 TCMSP）；
+- 在论文中使用分析**结果**（图、表、结论）不受此限制，只需正常引用本软件与数据集。
+
+
+四、如何引用
+-----------
+软件：Zheng, JianXiao; Yu, Hui Juan (corresponding author) (2026). tcmnetpharma:
+      multi-source Traditional Chinese Medicine network pharmacology analysis
+      toolkit (Version 0.2.2) [Computer software]. Zenodo.
+      https://doi.org/10.5281/zenodo.23688902
+      （源码：https://github.com/271705024/tcmnetpharma）
+数据：Zheng, JianXiao; Yu, Hui Juan (corresponding author) (2026). tcmnetpharma
+      runtime dataset (TCMNP v1.3.0) [Data set]. Zenodo.
+      https://doi.org/10.5281/zenodo.23681366
+注：两条 DOI 均为概念 DOI（恒解析最新版本）。
+另请**同时引用**你实际使用到的上游数据库（见上表署名要求）。
+
+
+五、免责
+-------
+本软件与数据仅供科学研究与教学使用，不构成任何医疗、诊断或用药建议；
+按「现状」提供，不对完整性、准确性作明示或默示担保。
