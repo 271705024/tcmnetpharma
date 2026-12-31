@@ -113,12 +113,40 @@ try {
   & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $gen -ZipPath $tinyZip -OutDir $e2e -PartBytes 8192 | Out-Null
   $e2eParts = @(Get-ChildItem $e2e | Where-Object { $_.Name -match '^tiny-run\.zip\.\d{3}$' } | Sort-Object Name)
   Check "split produced 4 parts of <=8192 B" (($e2eParts.Count -eq 4) -and (@($e2eParts | Where-Object { $_.Length -le 8192 }).Count -eq 4)) ("parts=" + $e2eParts.Count)
-  Check "SHA256SUMS.txt has 5 lines (4 parts + merged)" (((Get-Content (Join-Path $e2e "SHA256SUMS.txt")).Count) -eq 5)
+  $sumsLines = @(Get-Content (Join-Path $e2e "SHA256SUMS.txt"))
+  Check "SHA256SUMS.txt has 6 lines (4 parts + merged + merge-parts.bat)" ($sumsLines.Count -eq 6) ("lines=" + $sumsLines.Count)
+  Check "manifest covers merge-parts.bat with matching hash" (($sumsLines | Where-Object { $_ -match '^\S{64}  merge-parts\.bat$' }).Count -eq 1 -and $sumsLines[-1] -eq ((Sha (Join-Path $e2e "merge-parts.bat")) + "  merge-parts.bat"))
   $ebat = Join-Path $e2e "merge-parts.bat"
   Remove-Item $tinyZip -Force
   $r = Run-Bat $ebat
   Check "generated bat exits 0" ($r.Code -eq 0) ("code=$($r.Code) out=$($r.Out)")
   Check "merged zip bytes identical to original" ((Test-Path $tinyZip) -and ((Sha $tinyZip) -eq (Sha $src)))
+
+  Write-Host "--- 6) optional manifest signing (-SignKey) ---"
+  if (-not (Get-Command ssh-keygen -ErrorAction SilentlyContinue)) {
+    Write-Host "  [SKIP] ssh-keygen not in PATH"
+  } else {
+    $sdir = Join-Path $tmp "sign"
+    New-Item -ItemType Directory -Path $sdir | Out-Null
+    $key = Join-Path $sdir "testkey"
+    & ssh-keygen -q -t ed25519 -N '""' -f $key 2>&1 | Out-Null
+    if (-not (Test-Path $key)) {
+      Check "temp ssh key created for signing test" $false
+    } else {
+      $sz = Join-Path $sdir "signed.zip"
+      Copy-Item $src $sz
+      & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $gen -ZipPath $sz -OutDir $sdir -PartBytes 8192 -SignKey $key | Out-Null
+      $sig = Join-Path $sdir "SHA256SUMS.txt.sig"
+      Check "signature file SHA256SUMS.txt.sig written" (Test-Path $sig)
+      $allowed = Join-Path $sdir "allowed_signers"
+      [System.IO.File]::WriteAllText($allowed, ("tester " + (Get-Content ($key + ".pub") -Raw).Trim() + "`n"), [System.Text.Encoding]::ASCII)
+      $inFile = Join-Path $sdir "manifest.in"
+      [System.IO.File]::WriteAllText($inFile, (Get-Content (Join-Path $sdir "SHA256SUMS.txt") -Raw), [System.Text.Encoding]::ASCII)
+      $line = 'ssh-keygen -Y verify -f "' + $allowed + '" -I tester -n file -s "' + $sig + '" < "' + $inFile + '"'
+      $out = (& cmd.exe /c $line 2>&1 | Out-String)
+      Check "signature verifies (ssh-keygen -Y verify, namespace file)" ($LASTEXITCODE -eq 0) ("out=" + $out)
+    }
+  }
 }
 finally {
   Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue

@@ -17,6 +17,9 @@ Description: A visualization tool for network pharmacology data analysis, powere
     TTD (all rights reserved) and KEGG (proprietary) are not redistributed. See
     inst/extdata/DATA-README.md for versioning, licensing and attribution requirements.
 License: GPL-3
+URL: https://github.com/271705024/tcmnetpharma,
+    https://zenodo.org/records/23688902
+BugReports: https://github.com/271705024/tcmnetpharma/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Imports: 
